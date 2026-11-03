@@ -1,5 +1,14 @@
+import { Link, useParams } from 'react-router';
 import { PageContainer, Reveal } from '../components/layout.jsx';
-import { Skeleton } from '../components/states.jsx';
+import { QueryView, Skeleton } from '../components/states.jsx';
+import {
+  HistoryList,
+  MasteryList,
+  PlayerHeader,
+  SectionTabs,
+  SummaryTiles,
+} from '../components/player.jsx';
+import { usePlayer } from '../api/resources.js';
 import { usePageTitle } from '../hooks.js';
 
 const TABS = [
@@ -8,59 +17,81 @@ const TABS = [
   { id: 'historico', label: 'Histórico' },
 ];
 
-// Perfil do jogador (mockup 4). Phase 4 shell: identity, sticky section tabs, sections.
-export default function Player() {
-  usePageTitle('Jogador');
+function ProfileSkeleton() {
   return (
     <>
-      <PageContainer as="section" className="player-header">
+      <PageContainer className="player-header">
         <Skeleton width={112} height={112} radius="28px" />
         <div className="player-identity">
           <Skeleton width={160} height={14} />
           <Skeleton width={240} height={64} />
         </div>
       </PageContainer>
-
-      <nav className="subbar subbar-tabs" aria-label="Seções do perfil">
-        <PageContainer className="tabs">
-          {TABS.map((tab) => (
-            <a key={tab.id} href={`#${tab.id}`} className="tab">
-              {tab.label}
-            </a>
-          ))}
-        </PageContainer>
-      </nav>
-
       <PageContainer className="player-sections">
-        <Reveal id="resumo" className="anchor-section stat-grid" aria-label="Resumo">
-          {['Partidas', 'Taxa de vitória', 'KDA médio', 'Rota mais jogada'].map((label) => (
-            <div key={label} className="card">
-              <span className="stat-label">{label}</span>
-              <Skeleton width="50%" height={36} />
-            </div>
+        <div className="stat-grid">
+          {[0, 1, 2, 3].map((i) => (
+            <Skeleton key={i} height={110} radius="var(--radius-md)" />
           ))}
-        </Reveal>
-
-        <Reveal id="campeoes" className="anchor-section section" aria-labelledby="mastery-title">
-          <h2 id="mastery-title" className="section-title">
-            Maestria de campeões
-          </h2>
-          <div className="card">
-            {[0, 1, 2, 3].map((i) => (
-              <Skeleton key={i} height={14} />
-            ))}
-          </div>
-        </Reveal>
-
-        <Reveal id="historico" className="anchor-section section" aria-labelledby="history-title">
-          <h2 id="history-title" className="section-title">
-            Histórico de partidas
-          </h2>
-          {[0, 1, 2].map((i) => (
-            <Skeleton key={i} height={64} radius="14px" />
-          ))}
-        </Reveal>
+        </div>
       </PageContainer>
     </>
+  );
+}
+
+// Perfil do jogador (mockup 4).
+export default function Player() {
+  const { id } = useParams();
+  const profile = usePlayer(id);
+  usePageTitle(profile.data ? profile.data.player.nickname : 'Jogador');
+
+  return (
+    <QueryView
+      query={profile}
+      skeleton={<ProfileSkeleton />}
+      errorAction={
+        <Link to="/jogadores" className="btn">
+          Ver jogadores
+        </Link>
+      }
+    >
+      {(data) => (
+        <>
+          <PlayerHeader player={data.player} ranks={data.ranks} />
+          <SectionTabs tabs={TABS} />
+          <PageContainer className="player-sections">
+            <Reveal id="resumo" className="anchor-section stat-grid" aria-label="Resumo">
+              <SummaryTiles summary={data.summary} />
+            </Reveal>
+
+            <Reveal
+              id="campeoes"
+              className="anchor-section section"
+              aria-labelledby="mastery-title"
+            >
+              <h2 id="mastery-title" className="section-title">
+                Maestria de campeões
+              </h2>
+              <MasteryList mastery={data.mastery} />
+            </Reveal>
+
+            <Reveal
+              id="historico"
+              className="anchor-section section"
+              aria-labelledby="history-title"
+            >
+              <div className="section-head">
+                <h2 id="history-title" className="section-title">
+                  Histórico de partidas
+                </h2>
+                <Link to={`/busca?jogador=${data.player.id}`} className="text-link">
+                  Ver todas na busca →
+                </Link>
+              </div>
+              <HistoryList history={data.history} />
+            </Reveal>
+          </PageContainer>
+        </>
+      )}
+    </QueryView>
   );
 }

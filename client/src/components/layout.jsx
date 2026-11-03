@@ -27,8 +27,10 @@ export function NavBar() {
               Cancelar
             </Link>
           ) : (
-            <Link to="/registrar" className="btn btn-primary">
-              + Registrar partida
+            // On phones only the "+" shows; the label stays for screen readers.
+            <Link to="/registrar" className="btn btn-primary nav-cta">
+              <span aria-hidden="true">+</span>
+              <span className="nav-cta-text">Registrar partida</span>
             </Link>
           )}
         </nav>

@@ -1,61 +1,79 @@
-import { Link } from 'react-router';
+import { Link, useLocation, useParams } from 'react-router';
 import { PageContainer, Reveal } from '../components/layout.jsx';
-import { Skeleton } from '../components/states.jsx';
+import { QueryView, Skeleton } from '../components/states.jsx';
+import { LaneDamageChart, MatchHeader, TeamPanel } from '../components/match.jsx';
+import { useMatch } from '../api/resources.js';
+import { ROLES, TEAMS, TEAM_LABEL, formatDate } from '../format.js';
 import { usePageTitle } from '../hooks.js';
 
-const ROLES = ['TOP', 'JUNGLE', 'MID', 'ADC', 'SUPORTE'];
-const TEAMS = [
-  { key: 'AZUL', name: 'Time Azul' },
-  { key: 'VERMELHO', name: 'Time Vermelho' },
-];
-
-// Detalhe da partida (mockup 3). Phase 4 shell: header, both teams, damage by lane.
-export default function Match() {
-  usePageTitle('Partida');
+function MatchSkeleton() {
   return (
-    <PageContainer className="match-page">
+    <>
       <section className="match-header">
-        <Link to="/busca" className="back-link">
-          ← Voltar à busca
-        </Link>
         <Skeleton width="45%" height={14} />
         <Skeleton width="60%" height={56} />
         <div className="stat-row">
-          {['Duração', 'Abates', 'Ouro'].map((label) => (
-            <div key={label} className="stat-box">
-              <span className="stat-label">{label}</span>
-              <Skeleton width={90} height={24} />
-            </div>
+          {[0, 1, 2].map((i) => (
+            <Skeleton key={i} width={120} height={64} radius="12px" />
           ))}
         </div>
       </section>
-
-      <Reveal className="teams" aria-label="Equipes">
+      <div className="teams">
         {TEAMS.map((team) => (
-          <div key={team.key} className={`team-panel team-${team.key.toLowerCase()}`}>
+          <div key={team} className={`team-panel team-${team.toLowerCase()}`}>
             <div className="team-panel-head">
-              <h2 className="team-name">{team.name}</h2>
+              <span className="team-name">Time {TEAM_LABEL[team]}</span>
             </div>
             {ROLES.map((role) => (
-              <div key={role} className="participant-skeleton">
+              <div key={role} className="participant-summary is-empty">
                 <span className="role-tag mono">{role}</span>
                 <Skeleton height={18} />
               </div>
             ))}
           </div>
         ))}
-      </Reveal>
+      </div>
+    </>
+  );
+}
 
-      <Reveal className="section" aria-labelledby="lane-title">
-        <h2 id="lane-title" className="section-title">
-          Dano causado por rota
-        </h2>
-        <div className="card">
-          {ROLES.map((role) => (
-            <Skeleton key={role} height={14} />
-          ))}
-        </div>
-      </Reveal>
+// Detalhe da partida (mockup 3).
+export default function Match() {
+  const { id } = useParams();
+  const location = useLocation();
+  const match = useMatch(id);
+  usePageTitle(match.data ? `Partida de ${formatDate(match.data.date)}` : 'Partida');
+  // Back to the exact search the user came from, filters included.
+  const backTo = location.state?.from?.startsWith('/busca') ? location.state.from : '/busca';
+
+  return (
+    <PageContainer className="match-page">
+      <QueryView
+        query={match}
+        skeleton={<MatchSkeleton />}
+        errorAction={
+          <Link to={backTo} className="btn">
+            Voltar à busca
+          </Link>
+        }
+      >
+        {(m) => (
+          <>
+            <MatchHeader match={m} backTo={backTo} />
+            <Reveal className="teams" aria-label="Equipes">
+              {TEAMS.map((team) => (
+                <TeamPanel key={team} team={team} players={m.teams[team]} won={m.winner === team} />
+              ))}
+            </Reveal>
+            <Reveal className="section" aria-labelledby="lane-title">
+              <h2 id="lane-title" className="section-title">
+                Dano causado por rota
+              </h2>
+              <LaneDamageChart teams={m.teams} />
+            </Reveal>
+          </>
+        )}
+      </QueryView>
     </PageContainer>
   );
 }

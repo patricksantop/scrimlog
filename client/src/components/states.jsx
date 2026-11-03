@@ -38,15 +38,36 @@ export function EmptyState({ message, action }) {
 }
 
 // The API's message plus "Tentar novamente".
-export function ErrorState({ error, onRetry }) {
+export function ErrorState({ error, onRetry, action }) {
   return (
     <div className="state state-error" role="alert">
       <p className="state-message">{error?.message ?? 'Algo deu errado. Tente novamente.'}</p>
-      {onRetry && (
-        <button type="button" className="btn" onClick={() => onRetry()}>
-          Tentar novamente
-        </button>
-      )}
+      <div className="state-actions">
+        {onRetry && (
+          <button type="button" className="btn" onClick={() => onRetry()}>
+            Tentar novamente
+          </button>
+        )}
+        {action}
+      </div>
     </div>
   );
+}
+
+// Retrying only helps when the server or the network failed, not on a 400 or 404.
+const isRetryable = (error) => !error?.status || error.status >= 500 || error.status === 429;
+
+// Renders a query's loading (skeleton + slow notice), error, or data via children(data).
+export function QueryView({ query, skeleton, errorAction, children }) {
+  if (query.isPending) return <Loading>{skeleton}</Loading>;
+  if (query.isError) {
+    return (
+      <ErrorState
+        error={query.error}
+        onRetry={isRetryable(query.error) ? query.refetch : undefined}
+        action={errorAction}
+      />
+    );
+  }
+  return children(query.data);
 }
