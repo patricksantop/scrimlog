@@ -1,0 +1,171 @@
+CREATE TABLE JOGADOR
+(
+    idJogador INT AUTO_INCREMENT PRIMARY KEY,
+    nickname VARCHAR(50) NOT NULL UNIQUE,
+    nivel INT NOT NULL DEFAULT 1 CHECK (nivel >= 1)
+);
+ 
+CREATE TABLE CAMPEAO
+(
+    idCampeao INT AUTO_INCREMENT PRIMARY KEY,
+   nomeCampeao VARCHAR(50) NOT NULL UNIQUE,
+   classe VARCHAR(30) NOT NULL,
+   funcao VARCHAR(30) NOT NULL,
+   dificuldade VARCHAR(20) NOT NULL CHECK (dificuldade IN ('FACIL','MEDIA','DIFICIL')),
+   tipoRecurso VARCHAR(30) NOT NULL
+);
+ 
+CREATE TABLE MODO_JOGO
+(
+    idModoJogo INT AUTO_INCREMENT PRIMARY KEY,
+   nomeModoJogo VARCHAR(50) NOT NULL UNIQUE,
+   mapa VARCHAR(50) NOT NULL,
+   tipoCompetitivo VARCHAR(30) NOT NULL
+);
+ 
+CREATE TABLE ITEM
+( idItem INT AUTO_INCREMENT PRIMARY KEY,
+   nomeItem VARCHAR(50) NOT NULL UNIQUE,
+   categoria VARCHAR(30) NOT NULL,
+   custo INT NOT NULL CHECK (custo > 0)
+);
+ 
+CREATE TABLE FEITICO
+(
+    idFeitico INT AUTO_INCREMENT PRIMARY KEY,
+   nomeFeitico VARCHAR(50) NOT NULL UNIQUE,
+   tempoRecarga INT NOT NULL CHECK (tempoRecarga > 0)
+);
+ 
+CREATE TABLE RUNA
+(
+    idRuna INT AUTO_INCREMENT PRIMARY KEY,
+   nomeRuna VARCHAR(50) NOT NULL UNIQUE,
+   efeito TEXT NOT NULL
+);
+ 
+CREATE TABLE CAMINHO_RUNA
+(
+    idCaminhoRuna INT AUTO_INCREMENT PRIMARY KEY,
+   nomeCaminhoRuna VARCHAR(50) NOT NULL UNIQUE
+);
+ 
+CREATE TABLE PAGINA_RUNAS
+(
+    idPaginaRunas INT AUTO_INCREMENT PRIMARY KEY,
+    nomePaginaRuna VARCHAR(50) NOT NULL UNIQUE
+);
+ 
+CREATE TABLE HABILIDADE
+(
+    idHabilidade INT AUTO_INCREMENT PRIMARY KEY,
+   tipoHabilidade VARCHAR(20) NOT NULL,
+   nomeHabilidade VARCHAR(50) NOT NULL,
+   descricao TEXT NOT NULL,
+   danoBase INT NOT NULL CHECK (danoBase > 0),
+   tempoRecarga INT NOT NULL CHECK (tempoRecarga > 0),
+   custoRecurso INT NOT NULL CHECK (custoRecurso > 0),
+   idCampeao INT NOT NULL,
+   FOREIGN KEY (idCampeao) REFERENCES CAMPEAO(idCampeao)
+);
+ 
+CREATE TABLE PARTIDA
+(
+    idPartida INT AUTO_INCREMENT PRIMARY KEY,
+    dataHora DATETIME NOT NULL,
+    duracao INT NOT NULL CHECK (duracao > 0),
+    equipeVencedora VARCHAR(20) NOT NULL CHECK (equipeVencedora IN ('AZUL','VERMELHO')),
+    idModoJogo INT NOT NULL,
+    FOREIGN KEY (idModoJogo) REFERENCES MODO_JOGO(idModoJogo)
+);
+ 
+CREATE TABLE PARTICIPACAO
+(
+    idParticipacao INT AUTO_INCREMENT PRIMARY KEY,
+   kills INT NOT NULL DEFAULT 0 CHECK (kills >= 0),
+   deaths INT NOT NULL DEFAULT 0 CHECK (deaths >= 0),
+   assists INT NOT NULL DEFAULT 0 CHECK (assists >= 0),
+   ouro INT NOT NULL DEFAULT 0 CHECK (ouro >= 0),
+   danoCausado INT NOT NULL DEFAULT 0 CHECK (danoCausado >= 0),
+   nivelFinal INT NOT NULL CHECK (nivelFinal BETWEEN 1 AND 18),
+   rota VARCHAR(20) NOT NULL CHECK (rota IN ('TOP','JUNGLE','MID','ADC','SUPORTE')),
+   equipe VARCHAR(20) NOT NULL CHECK (equipe IN ('AZUL','VERMELHO')),
+   idPartida INT NOT NULL,
+   idJogador INT NOT NULL,
+   idCampeao INT NOT NULL,
+   FOREIGN KEY (idPartida) REFERENCES PARTIDA(idPartida),
+   FOREIGN KEY (idJogador) REFERENCES JOGADOR(idJogador),
+   FOREIGN KEY (idCampeao) REFERENCES CAMPEAO(idCampeao)
+);
+ 
+CREATE TABLE PARTICIPACAO_ITEM
+(
+    idParticipacao INT NOT NULL,
+   idItem INT NOT NULL,
+   PRIMARY KEY (idParticipacao, idItem),
+   FOREIGN KEY (idParticipacao) REFERENCES PARTICIPACAO(idParticipacao),
+   FOREIGN KEY (idItem) REFERENCES ITEM(idItem)
+);
+ 
+CREATE TABLE PARTICIPACAO_FEITICO
+(
+    slot INT NOT NULL CHECK (slot IN (1,2)),
+    idParticipacao INT NOT NULL,
+   idFeitico INT NOT NULL,
+   PRIMARY KEY (idParticipacao, slot),
+   FOREIGN KEY (idParticipacao) REFERENCES PARTICIPACAO(idParticipacao),
+   FOREIGN KEY (idFeitico) REFERENCES FEITICO(idFeitico)
+);
+ 
+CREATE TABLE PARTICIPACAO_PAGINA_RUNAS
+(
+    idParticipacao INT NOT NULL,
+   idPaginaRunas INT NOT NULL,
+   PRIMARY KEY (idParticipacao, idPaginaRunas),
+   FOREIGN KEY (idParticipacao) REFERENCES PARTICIPACAO(idParticipacao),
+   FOREIGN KEY (idPaginaRunas) REFERENCES PAGINA_RUNAS(idPaginaRunas)
+);
+ 
+CREATE TABLE PAGINA_RUNAS_RUNA
+(
+    idPaginaRunas INT NOT NULL,
+   idRuna INT NOT NULL,
+   PRIMARY KEY (idPaginaRunas, idRuna),
+   FOREIGN KEY (idPaginaRunas) REFERENCES PAGINA_RUNAS(idPaginaRunas),
+   FOREIGN KEY (idRuna) REFERENCES RUNA(idRuna)
+);
+ 
+CREATE TABLE PAGINA_RUNAS_CAMINHO
+(
+    tipo VARCHAR(20) NOT NULL CHECK (tipo IN ('PRIMARIA','SECUNDARIA')),
+   idPaginaRunas INT NOT NULL,
+   idCaminhoRuna INT NOT NULL,
+   PRIMARY KEY (idPaginaRunas, idCaminhoRuna),
+   FOREIGN KEY (idPaginaRunas) REFERENCES PAGINA_RUNAS(idPaginaRunas),
+   FOREIGN KEY (idCaminhoRuna) REFERENCES CAMINHO_RUNA(idCaminhoRuna)
+);
+ 
+CREATE TABLE MAESTRIA
+(
+    nivel INT NOT NULL DEFAULT 0 CHECK (nivel BETWEEN 0 AND 7),
+   pontuacao INT NOT NULL DEFAULT 0 CHECK (pontuacao >= 0),
+   dataUltimaPartida DATE NOT NULL,
+   idJogador INT NOT NULL,
+   idCampeao INT NOT NULL,
+   PRIMARY KEY (idJogador, idCampeao),
+   FOREIGN KEY (idJogador) REFERENCES JOGADOR(idJogador),
+   FOREIGN KEY (idCampeao) REFERENCES CAMPEAO(idCampeao)
+);
+ 
+CREATE TABLE PERFIL_COMPETITIVO
+(
+    MMR INT NOT NULL DEFAULT 0 CHECK (MMR >= 0),
+   PDL INT NOT NULL DEFAULT 0 CHECK (PDL >= 0),
+   maiorElo VARCHAR(20) NOT NULL,
+   divisao VARCHAR(5) NOT NULL,
+   idJogador INT NOT NULL,
+   idModoJogo INT NOT NULL,
+   PRIMARY KEY (idJogador, idModoJogo),
+   FOREIGN KEY (idJogador) REFERENCES JOGADOR(idJogador),
+   FOREIGN KEY (idModoJogo) REFERENCES MODO_JOGO(idModoJogo)
+);
