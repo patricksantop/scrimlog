@@ -1,0 +1,148 @@
+/* Motion (SPEC 9.2). Everything here runs only with prefers-reduced-motion: no-preference;
+   under "reduce" content simply appears and nothing moves.
+
+   Browsers with scroll-driven animations get them from CSS alone. Elsewhere,
+   html.motion-fallback is set by JS (main.jsx) and an IntersectionObserver adds
+   .is-visible / .is-condensed. Content is only hidden when that class is present,
+   so it is never stuck behind JS that did not run. */
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes condense {
+  to {
+    padding-top: 10px;
+    padding-bottom: 10px;
+    background-color: var(--nav-solid);
+    border-bottom-color: var(--line-strong);
+  }
+}
+
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+/* Bars grow from their start edge; .bar-end grows from the right. */
+.bar {
+  transform-origin: left center;
+}
+
+.bar-end {
+  transform-origin: right center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Scroll-driven: nav condenses over the first 140px, sections rise in, bars grow. */
+  @supports (animation-timeline: scroll()) {
+    .nav {
+      animation: condense linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 140px;
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 25%;
+    }
+
+    .bar {
+      animation: grow linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 40%;
+    }
+  }
+
+  /* IntersectionObserver fallback. */
+  html.motion-fallback .nav {
+    transition:
+      padding var(--medium) var(--ease),
+      background-color var(--medium) var(--ease),
+      border-color var(--medium) var(--ease);
+  }
+
+  html.motion-fallback .reveal {
+    transition:
+      opacity 600ms var(--ease),
+      transform 600ms var(--ease);
+  }
+
+  html.motion-fallback .reveal:not(.is-visible) {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+
+  html.motion-fallback .bar {
+    transition: transform 700ms var(--ease);
+  }
+
+  html.motion-fallback .bar:not(.is-visible) {
+    transform: scaleX(0);
+  }
+
+  /* Hover: cards lift 3px with a blue border, primary buttons lift 1px with an amber glow. */
+  .card,
+  .btn,
+  .nav-link,
+  .text-link,
+  .chip {
+    transition:
+      transform var(--medium) var(--ease),
+      border-color var(--medium) var(--ease),
+      background-color var(--medium) var(--ease),
+      box-shadow var(--fast) var(--ease),
+      color var(--fast) var(--ease);
+  }
+
+  a.card:hover {
+    transform: translateY(-3px);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+
+  /* Wizard steps slide in 16px from the right. */
+  .step-enter {
+    animation: step-in 300ms var(--ease) both;
+  }
+
+  .skeleton {
+    animation: shimmer 1.4s linear infinite;
+  }
+}
