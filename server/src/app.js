@@ -2,6 +2,7 @@ import path from 'node:path';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
+import helmet from 'helmet';
 import healthRouter from './routes/health.js';
 import lookupsRouter from './routes/lookups.js';
 import matchesRouter from './routes/matches.js';
@@ -12,7 +13,10 @@ import { notFound } from './middleware/notFound.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
 export const app = express();
-app.disable('x-powered-by');
+// Render puts one proxy in front of the app; trust it so req.ip (and the rate limit) sees the
+// real client address.
+app.set('trust proxy', 1);
+app.use(helmet());
 app.use(requestLogger);
 app.use(express.json({ limit: '100kb' }));
 

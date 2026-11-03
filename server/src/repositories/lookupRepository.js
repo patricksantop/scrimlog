@@ -70,3 +70,32 @@ export async function filterIdsExist({ playerId, championId, modeId }) {
   );
   return rows[0];
 }
+
+// R1 (SPEC 7.2): which of the referenced ids exist, for every reference table in one round trip.
+// Each table is still checked with its own WHERE id = ANY(...) subquery.
+export async function findExistingReferences({
+  modeIds,
+  playerIds,
+  championIds,
+  itemIds,
+  spellIds,
+  runePageIds,
+}) {
+  const { rows } = await pool.query(
+    `SELECT
+       (SELECT COALESCE(json_agg(json_build_object('id', m.idmodojogo, 'name', m.nomemodojogo)), '[]')
+        FROM modo_jogo m WHERE m.idmodojogo = ANY($1::int[])) AS "modes",
+       (SELECT COALESCE(json_agg(json_build_object('id', j.idjogador, 'nickname', j.nickname)), '[]')
+        FROM jogador j WHERE j.idjogador = ANY($2::int[])) AS "players",
+       (SELECT COALESCE(json_agg(json_build_object('id', c.idcampeao, 'name', c.nomecampeao)), '[]')
+        FROM campeao c WHERE c.idcampeao = ANY($3::int[])) AS "champions",
+       (SELECT COALESCE(json_agg(json_build_object('id', i.iditem)), '[]')
+        FROM item i WHERE i.iditem = ANY($4::int[])) AS "items",
+       (SELECT COALESCE(json_agg(json_build_object('id', f.idfeitico)), '[]')
+        FROM feitico f WHERE f.idfeitico = ANY($5::int[])) AS "spells",
+       (SELECT COALESCE(json_agg(json_build_object('id', pr.idpaginarunas)), '[]')
+        FROM pagina_runas pr WHERE pr.idpaginarunas = ANY($6::int[])) AS "runePages"`,
+    [modeIds, playerIds, championIds, itemIds, spellIds, runePageIds],
+  );
+  return rows[0];
+}

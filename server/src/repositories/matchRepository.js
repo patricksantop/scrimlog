@@ -183,3 +183,77 @@ export async function findParticipants(matchId) {
   );
   return rows;
 }
+
+// ---------- Writes (run inside withTransaction; client is the transaction's client) ----------
+// A full match is 5 statements: PARTIDA, then one batched insert per table below it.
+
+export async function insertMatch(client, { playedAt, durationSec, winner, modeId }) {
+  const { rows } = await client.query(
+    `INSERT INTO partida (datahora, duracao, equipevencedora, idmodojogo)
+     VALUES ($1, $2, $3, $4)
+     RETURNING idpartida AS "matchId"`,
+    [playedAt, durationSec, winner, modeId],
+  );
+  return rows[0].matchId;
+}
+
+// All participations of the match in one insert. Returns a Map playerId -> participationId:
+// ids are matched back by player (unique within a match), never by row order.
+export async function insertParticipations(client, matchId, participants) {
+  const column = (key) => participants.map((p) => p[key]);
+  const { rows } = await client.query(
+    `INSERT INTO participacao (idpartida, kills, deaths, assists, ouro, danocausado, nivelfinal,
+                               rota, equipe, idjogador, idcampeao)
+     SELECT $1, * FROM unnest($2::int[], $3::int[], $4::int[], $5::int[], $6::int[], $7::int[],
+                              $8::text[], $9::text[], $10::int[], $11::int[])
+     RETURNING idparticipacao AS "participationId", idjogador AS "playerId"`,
+    [
+      matchId,
+      column('kills'),
+      column('deaths'),
+      column('assists'),
+      column('gold'),
+      column('damage'),
+      column('finalLevel'),
+      column('role'),
+      column('team'),
+      column('playerId'),
+      column('championId'),
+    ],
+  );
+  return new Map(rows.map((r) => [r.playerId, r.participationId]));
+}
+
+// rows: [{ participationId, itemId }]
+export async function insertItems(client, rows) {
+  if (rows.length === 0) return;
+  await client.query(
+    `INSERT INTO participacao_item (idparticipacao, iditem)
+     SELECT * FROM unnest($1::int[], $2::int[])`,
+    [rows.map((r) => r.participationId), rows.map((r) => r.itemId)],
+  );
+}
+
+// rows: [{ participationId, slot, spellId }]
+export async function insertSpells(client, rows) {
+  await client.query(
+    `INSERT INTO participacao_feitico (idparticipacao, slot, idfeitico)
+     SELECT * FROM unnest($1::int[], $2::int[], $3::int[])`,
+    [rows.map((r) => r.participationId), rows.map((r) => r.slot), rows.map((r) => r.spellId)],
+  );
+}
+
+// rows: [{ participationId, runePageId }]
+export async function insertRunePages(client, rows) {
+  await client.query(
+    `INSERT INTO participacao_pagina_runas (idparticipacao, idpaginarunas)
+     SELECT * FROM unnest($1::int[], $2::int[])`,
+    [rows.map((r) => r.participationId), rows.map((r) => r.runePageId)],
+  );
+}
+
+// Not exposed by the API (v1 has no delete); tests use it to remove the matches they create.
+// Participations and their junction rows go with it via ON DELETE CASCADE.
+export async function deleteMatch(matchId) {
+  await pool.query('DELETE FROM partida WHERE idpartida = $1', [matchId]);
+}

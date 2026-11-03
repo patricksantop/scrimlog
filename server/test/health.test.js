@@ -15,3 +15,12 @@ describe('unknown API routes', () => {
     expect(error.message).toBeTypeOf('string');
   });
 });
+
+describe('security headers (helmet)', () => {
+  it('are set on API responses', async () => {
+    const res = await api().get('/api/health').expect(200);
+    expect(res.headers['x-content-type-options']).toBe('nosniff');
+    expect(res.headers['content-security-policy']).toContain("default-src 'self'");
+    expect(res.headers['x-powered-by']).toBeUndefined();
+  });
+});
