@@ -5,7 +5,7 @@ import {
   createBrowserRouter,
   useRouteError,
 } from 'react-router';
-import { Footer, NavBar, PageContainer } from './components/layout.jsx';
+import { Footer, NavBar, PageContainer, Toast } from './components/layout.jsx';
 import { ErrorState } from './components/states.jsx';
 import Home from './pages/Home.jsx';
 import Search from './pages/Search.jsx';
@@ -23,6 +23,7 @@ function Layout() {
         <Outlet />
       </main>
       <Footer />
+      <Toast />
       <ScrollRestoration />
     </>
   );

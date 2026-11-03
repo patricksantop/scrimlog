@@ -37,7 +37,11 @@ export function searchHref(filters) {
 
 // Lowercase and drop accents, so "Grao" finds "Grão".
 const normalize = (text) =>
-  text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
+  text
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+    .trim();
 
 // The Home search box sends ?q=: match it to a player nickname, champion or mode name and
 // return the filter to pre-select, or null. Exact beats prefix beats substring; on a tie,

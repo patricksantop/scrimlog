@@ -3,10 +3,7 @@ import * as lookupRepository from '../repositories/lookupRepository.js';
 import { withTransaction } from '../repositories/transaction.js';
 import { notFoundError, validationError } from '../errors.js';
 import { resultOf } from './format.js';
-
-const TEAMS = ['AZUL', 'VERMELHO'];
-const TEAM_LABEL = { AZUL: 'Azul', VERMELHO: 'Vermelho' };
-const ONE_FOR_ALL = 'One For All';
+import { TEAMS, checkMatchRules } from '../../../shared/matchRules.js';
 
 // SPEC 7.3: filter ids that do not exist are a 400, not an empty result.
 async function assertFiltersExist(filters) {
@@ -166,68 +163,6 @@ function checkReferences(input, refs) {
       missing(`${at}.runePageId`, 'Página de runas não encontrada.');
     }
   });
-  return details;
-}
-
-// Cross-field rules R5-R8 and R10. Pure: needs only the input, nicknames, champion names and
-// the mode name, so the same checks can run in the wizard.
-export function checkMatchRules(input, { nicknameOf, championNameOf, modeName }) {
-  const details = [];
-  const fail = (path, message) => details.push({ path, message });
-  const ps = input.participants;
-
-  // R5: exactly 10 participants, 5 per team.
-  const perTeam = (team) => ps.filter((p) => p.team === team).length;
-  if (ps.length !== 10 || TEAMS.some((team) => perTeam(team) !== 5)) {
-    fail('participants', 'Cada equipe precisa de 5 jogadores.');
-  }
-
-  const rolesTaken = new Set();
-  const playerTeam = new Map();
-  const championsTaken = new Set();
-  const championPerTeam = modeName === ONE_FOR_ALL;
-
-  ps.forEach((p, i) => {
-    const at = `participants.${i}`;
-
-    // R6: each team has each role exactly once (with R5, all five roles are covered).
-    const roleKey = `${p.team}:${p.role}`;
-    if (rolesTaken.has(roleKey)) {
-      fail(`${at}.role`, `${p.role} já está preenchida no Time ${TEAM_LABEL[p.team]}.`);
-    }
-    rolesTaken.add(roleKey);
-
-    // R7: a player appears once in the match.
-    if (playerTeam.has(p.playerId)) {
-      fail(
-        `${at}.playerId`,
-        `${nicknameOf(p.playerId)} já está no Time ${TEAM_LABEL[playerTeam.get(p.playerId)]}. ` +
-          'Cada jogador só pode aparecer uma vez por partida.',
-      );
-    } else {
-      playerTeam.set(p.playerId, p.team);
-    }
-
-    // R8: a champion appears once per match; in One For All, once per team.
-    const championKey = championPerTeam ? `${p.team}:${p.championId}` : `${p.championId}`;
-    if (championsTaken.has(championKey)) {
-      fail(`${at}.championId`, `${championNameOf(p.championId)} já foi escolhido nesta partida.`);
-    }
-    championsTaken.add(championKey);
-  });
-
-  // R10: a team's kills cannot exceed the other team's deaths.
-  const sum = (team, key) => ps.filter((p) => p.team === team).reduce((t, p) => t + p[key], 0);
-  for (const team of TEAMS) {
-    const other = team === 'AZUL' ? 'VERMELHO' : 'AZUL';
-    if (sum(team, 'kills') > sum(other, 'deaths')) {
-      fail(
-        `teams.${team}.kills`,
-        `Abates do Time ${TEAM_LABEL[team]} excedem as mortes do adversário.`,
-      );
-    }
-  }
-
   return details;
 }
 

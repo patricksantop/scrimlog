@@ -8,7 +8,7 @@ export default [
   { ignores: ['**/dist/**', '**/node_modules/**', 'db/source/**'] },
   js.configs.recommended,
   {
-    files: ['eslint.config.js', 'server/**/*.js', 'db/**/*.js'],
+    files: ['eslint.config.js', 'server/**/*.js', 'db/**/*.js', 'shared/**/*.js'],
     languageOptions: { globals: globals.node },
   },
   {

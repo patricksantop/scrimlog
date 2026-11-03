@@ -1,5 +1,39 @@
-import { Link, NavLink, useLocation } from 'react-router';
+import { useEffect } from 'react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router';
 import { useNavCondensed, useRevealRef } from '../motion.js';
+
+const TOAST_MS = 5000;
+
+// A one-off message passed through navigation state, e.g. "Partida registrada." after saving
+// (SPEC 8.3). It is removed from the history entry after 5 s, so it does not come back on
+// reload or on "back".
+export function Toast() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const message = location.state?.toast;
+
+  useEffect(() => {
+    if (!message) return undefined;
+    const timer = setTimeout(() => dismiss(), TOAST_MS);
+    return () => clearTimeout(timer);
+  });
+
+  function dismiss() {
+    const state = { ...location.state };
+    delete state.toast;
+    navigate(location.pathname + location.search, { replace: true, state });
+  }
+
+  if (!message) return null;
+  return (
+    <div className="toast" role="status" aria-live="polite">
+      <span>{message}</span>
+      <button type="button" className="toast-close" aria-label="Fechar aviso" onClick={dismiss}>
+        ×
+      </button>
+    </div>
+  );
+}
 
 // Sticky top bar. It condenses over the first 140px of scroll: via a CSS scroll-driven
 // animation where supported, otherwise via .is-condensed from an IntersectionObserver.
