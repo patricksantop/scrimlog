@@ -74,7 +74,7 @@ export function NavBar() {
 }
 
 export function Footer() {
-  return <footer className="footer">Scrimlog · Trabalho de Banco de Dados II</footer>;
+  return <footer className="footer">Scrimlog</footer>;
 }
 
 // Centered content column, max 1200px (SPEC 8.2).
