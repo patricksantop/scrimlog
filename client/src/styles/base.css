@@ -675,6 +675,8 @@ a.card:hover {
 }
 
 .team-name {
+  font-family: var(--font-display);
+  font-weight: 700;
   font-size: 22px;
   color: var(--team-color);
 }
@@ -1567,9 +1569,12 @@ a.stat-tile:hover .stat-sub {
   gap: 12px;
 }
 
+/* Focus lands here on every step change; as wide as its text so the focus ring hugs it. */
 .wizard-step-title {
+  width: fit-content;
   margin-bottom: 20px;
   font-size: 22px;
+  outline-offset: 4px;
 }
 
 .wizard-step-title:focus {

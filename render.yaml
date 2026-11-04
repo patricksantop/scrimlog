@@ -1,0 +1,21 @@
+# Render Blueprint (SPEC 10.4): one Node web service that builds the React client and serves it
+# together with the JSON API. Create it in Render with New > Blueprint and this repository.
+services:
+  - type: web
+    name: scrimlog
+    runtime: node
+    plan: free
+    # Render has no South American region; Virginia is the closest to Neon's sa-east-1 (São Paulo).
+    region: virginia
+    # --include=dev: NODE_ENV=production would otherwise skip Vite, which the client build needs.
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Neon main branch, pooled connection string with sslmode=require. Set in the dashboard;
+      # never committed.
+      - key: DATABASE_URL
+        sync: false
