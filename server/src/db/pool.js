@@ -1,9 +1,8 @@
 import '../loadEnv.js';
 import pg from 'pg';
+import { readDatabaseUrl } from './databaseUrl.js';
 
-if (!process.env.DATABASE_URL) {
-  throw new Error('DATABASE_URL is not set. Copy .env.example to .env and fill it in.');
-}
+const connectionString = readDatabaseUrl();
 
 // TIMESTAMP and DATE have no time zone; keep them as plain strings so the server's
 // local time zone never shifts them. TIMESTAMP becomes ISO-like: 2026-01-15T20:30:00.
@@ -11,7 +10,7 @@ pg.types.setTypeParser(pg.types.builtins.TIMESTAMP, (value) => value.replace(' '
 pg.types.setTypeParser(pg.types.builtins.DATE, (value) => value);
 
 export const pool = new pg.Pool({
-  connectionString: process.env.DATABASE_URL,
+  connectionString,
   ssl: true,
   max: 5,
   idleTimeoutMillis: 30000,
