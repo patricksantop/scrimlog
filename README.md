@@ -8,12 +8,12 @@ Jogadores e times registram suas scrims e depois consultam partidas antigas: que
 campeão, com qual build, e como foi. Não há login: qualquer pessoa com o link pode buscar e
 registrar partidas.
 
-**Aplicação no ar:** `https://<SERVICO>.onrender.com` ← _substituir pela URL do Render após o deploy_
+**Aplicação no ar:** https://scrimlog.onrender.com
 
 > **Primeiro acesso pode demorar.** O plano gratuito do Render coloca o servidor para dormir
 > quando fica ocioso, e o Neon suspende o banco. A primeira requisição pode levar algumas dezenas
 > de segundos (a aplicação mostra "O servidor está acordando…"). Para acordar tudo antes de
-> testar, abra primeiro `https://<SERVICO>.onrender.com/api/health` e espere aparecer
+> testar, abra primeiro https://scrimlog.onrender.com/api/health e espere aparecer
 > `{"status":"ok","db":"ok"}`.
 
 ## Telas
@@ -225,5 +225,5 @@ render.yaml  configuração do serviço no Render
 3. No Render: **New → Blueprint**, escolha este repositório (ele lê o `render.yaml`) e preencha
    `DATABASE_URL` com a mesma string. O build roda `npm ci --include=dev && npm run build` e o
    start roda `npm start`; o health check é `/api/health`.
-4. Abra `https://<SERVICO>.onrender.com/api/health`, espere o `{"status":"ok","db":"ok"}` e use a
+4. Abra `https://<seu-servico>.onrender.com/api/health` (o deste projeto: https://scrimlog.onrender.com/api/health), espere o `{"status":"ok","db":"ok"}` e use a
    aplicação.
