@@ -60,7 +60,7 @@ export function validateDraft(draft, lookups) {
   // Step 1 - Partida
   if (!draft.modeId) fail('modeId', MESSAGES.chooseMode);
   if (!draft.playedAt) {
-    fail('playedAt', MESSAGES.invalidDate);
+    fail('playedAt', 'Informe a data e a hora da partida.');
   } else {
     const value = draft.playedAt.length === 16 ? `${draft.playedAt}:00` : draft.playedAt;
     if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(value) || !isRealDateTime(value)) {

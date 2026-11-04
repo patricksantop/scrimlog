@@ -1,6 +1,6 @@
 import { MAX_ITEMS, TEAMS, TEAM_LABEL, nowInAppZone } from '../../../shared/matchRules.js';
 import { FieldError, SelectField, TextField } from './fields.jsx';
-import { PARTICIPANT_SLOTS, parseDuration } from './draft.js';
+import { PARTICIPANT_SLOTS, formatDurationInput, parseDuration } from './draft.js';
 import { buildComplete, controlProps, fieldId } from './validate.js';
 import { formatDateTime, formatDuration, formatKda, formatNumber } from '../format.js';
 
@@ -35,12 +35,13 @@ export function StepMatch({ draft, lookups, errors, setMatchField }) {
       <TextField
         path="durationSec"
         label="Duração (mm:ss)"
+        hint="Digite apenas números."
         placeholder="32:15"
         inputMode="numeric"
         autoComplete="off"
         errors={errors}
         value={draft.duration}
-        onChange={(v) => setMatchField('duration', v)}
+        onChange={(v) => setMatchField('duration', formatDurationInput(v))}
       />
       <fieldset
         id={fieldId('winner')}

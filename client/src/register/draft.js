@@ -111,6 +111,14 @@ export function reducer(state, action) {
   }
 }
 
+// Duration as typed: digits only, the last two are the seconds, so the colon never has to be
+// typed (phone number pads have no ":"). "3215" -> "32:15", "500" -> "5:00", "32" -> "32".
+// A typed colon is dropped and put back in the same place; at most 4 digits (90:00).
+export function formatDurationInput(text) {
+  const digits = String(text).replace(/\D/g, '').slice(0, 4);
+  return digits.length > 2 ? `${digits.slice(0, -2)}:${digits.slice(-2)}` : digits;
+}
+
 // "32:15" -> 1935; anything else -> null.
 export function parseDuration(text) {
   const match = /^(\d{1,2}):([0-5]\d)$/.exec(String(text).trim());

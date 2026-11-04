@@ -1,27 +1,29 @@
 /* Design tokens (SPEC 9.1). Every color, radius and font is defined here once;
-   the rest of the CSS references only these variables. */
+   the rest of the CSS references only these variables.
+   Colors: light palette from mockup Layout C. */
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  --bg: #0e1117;
-  --surface: #161b24;
-  --surface-hover: #1b2230;
-  --line: #232a36;
-  --line-strong: #2a3240;
-  --text: #e8ecf2;
-  --text-2: #b4bdca;
-  --text-3: #9aa4b2;
-  --accent: #f5c451;
-  --on-accent: #1a1405;
-  --team-blue: #5c9bff;
-  --team-red: #ff9f5a;
-  --error: #ff8a80;
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --surface-hover: #eef1f6;
+  --line: #e3e6eb;
+  --line-strong: #cdd3dc;
+  --text: #111827;
+  --text-2: #374151;
+  --text-3: #5b6472;
+  --accent: #4f46e5;
+  --on-accent: #ffffff;
+  --team-blue: #2563eb;
+  --team-red: #c2410c;
+  --error: #dc2626;
 
   /* Translucent variants of the tokens above. */
-  --nav-solid: rgb(14 17 23 / 0.94);
-  --bar-solid: rgb(14 17 23 / 0.96);
-  --accent-soft: rgb(245 196 81 / 0.12);
-  --accent-glow: rgb(245 196 81 / 0.25);
+  --nav-solid: rgb(246 247 249 / 0.94);
+  --bar-solid: rgb(255 255 255 / 0.96);
+  --accent-soft: rgb(79 70 229 / 0.12);
+  --accent-glow: rgb(79 70 229 / 0.25);
+  --shadow: rgb(17 24 39 / 0.16);
 
   --radius-sm: 10px;
   --radius-md: 16px;

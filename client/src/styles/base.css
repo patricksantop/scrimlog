@@ -357,6 +357,11 @@ textarea {
   color: var(--error);
 }
 
+.field-hint {
+  font-size: 13px;
+  color: var(--text-3);
+}
+
 /* ---------- Cards ---------- */
 
 .card {
@@ -1883,7 +1888,7 @@ button.step:disabled {
   background: var(--surface);
   color: var(--text);
   font-weight: 500;
-  box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
+  box-shadow: 0 12px 32px var(--shadow);
 }
 
 .toast-close {

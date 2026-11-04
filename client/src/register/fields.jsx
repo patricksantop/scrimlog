@@ -11,7 +11,11 @@ export function FieldError({ path, errors }) {
   );
 }
 
-export function TextField({ path, label, errors, value, onChange, ...input }) {
+export function TextField({ path, label, hint, errors, value, onChange, ...input }) {
+  const control = controlProps(path, errors);
+  const hintId = hint ? `${fieldId(path)}-hint` : null;
+  // A hint is read together with the error (when there is one).
+  const describedBy = [hintId, control['aria-describedby']].filter(Boolean).join(' ') || undefined;
   return (
     <div className="field">
       <label htmlFor={fieldId(path)} className="field-label">
@@ -21,9 +25,15 @@ export function TextField({ path, label, errors, value, onChange, ...input }) {
         className="input"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        {...controlProps(path, errors)}
+        {...control}
+        aria-describedby={describedBy}
         {...input}
       />
+      {hint && (
+        <p id={hintId} className="field-hint">
+          {hint}
+        </p>
+      )}
       <FieldError path={path} errors={errors} />
     </div>
   );
