@@ -314,26 +314,30 @@ Search filters live in the URL query string (`/busca?rota=MID&modo=6`), so resul
 
 ## 9. Design system and motion
 
-The look is a dark esports console: one amber accent for actions and wins, blue and orange for the two teams. Define every value below once in `client/src/styles/tokens.css` and reference only the variables.
+The look is a clean light console (palette from mockup Layout C): white panels on a light gray page, one indigo accent for actions and wins, blue and orange for the two teams. Define every value below once in `client/src/styles/tokens.css` and reference only the variables.
 
 ### 9.1 Tokens
 
-| Token | Value | Use |
-| --- | --- | --- |
-| `--bg` | `#0E1117` | Page background |
-| `--surface` | `#161B24` | Cards, panels, inputs on page |
-| `--surface-hover` | `#1B2230` | Hovered card or row |
-| `--line` | `#232A36` | Card borders, row dividers |
-| `--line-strong` | `#2A3240` | Input borders |
-| `--text` | `#E8ECF2` | Primary text |
-| `--text-2` | `#B4BDCA` | Secondary text, nav links |
-| `--text-3` | `#9AA4B2` | Labels, captions |
-| `--accent` | `#F5C451` | Primary buttons, active states, wins, key numbers |
-| `--on-accent` | `#1A1405` | Text on accent |
-| `--team-blue` | `#5C9BFF` | Time Azul |
-| `--team-red` | `#FF9F5A` | Time Vermelho (orange on purpose, for colorblind contrast with blue) |
-| `--error` | `#FF8A80` | Validation messages and borders |
-| `--radius-sm / md / lg` | `10px / 16px / 20px` | Inputs / cards / bands |
+The light palette is the one in use. The dark column keeps the original palette for a planned dark theme option; it is not wired up yet.
+
+| Token | Value (light, in use) | Dark (planned) | Use |
+| --- | --- | --- | --- |
+| `--bg` | `#F6F7F9` | `#0E1117` | Page background |
+| `--surface` | `#FFFFFF` | `#161B24` | Cards, panels, inputs on page |
+| `--surface-hover` | `#EEF1F6` | `#1B2230` | Hovered card or row |
+| `--line` | `#E3E6EB` | `#232A36` | Card borders, row dividers |
+| `--line-strong` | `#CDD3DC` | `#2A3240` | Input borders |
+| `--text` | `#111827` | `#E8ECF2` | Primary text |
+| `--text-2` | `#374151` | `#B4BDCA` | Secondary text, nav links |
+| `--text-3` | `#5B6472` | `#9AA4B2` | Labels, captions |
+| `--accent` | `#4F46E5` | `#F5C451` | Primary buttons, active states, wins, key numbers |
+| `--on-accent` | `#FFFFFF` | `#1A1405` | Text on accent |
+| `--team-blue` | `#2563EB` | `#5C9BFF` | Time Azul |
+| `--team-red` | `#C2410C` | `#FF9F5A` | Time Vermelho (orange on purpose, for colorblind contrast with blue) |
+| `--error` | `#DC2626` | `#FF8A80` | Validation messages and borders |
+| `--radius-sm / md / lg` | `10px / 16px / 20px` | same | Inputs / cards / bands |
+
+Translucent tokens derive from these: `--nav-solid` (condensed nav, `--bg` at 94%), `--bar-solid` (sticky filter bar, stepper and action bar, 96% opaque), `--accent-soft` (`--accent` at 12%), `--accent-glow` (`--accent` at 25%) and `--shadow` (toast shadow). With the light palette, `color-scheme` is `light`.
 
 Fonts from Google Fonts: Space Grotesk 500/700 (headings, logo), Inter 400/500/600 (body, UI), JetBrains Mono 500 (all numbers: KDA, gold, dates, durations). Each has a system fallback stack.
 

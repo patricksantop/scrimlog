@@ -18,6 +18,29 @@ registrar partidas.
 
 ## Telas
 
+### Tema claro (atual)
+
+| Início                                       | Busca                                                  |
+| -------------------------------------------- | ------------------------------------------------------ |
+| ![Início](docs/screenshots/inicio-claro.png) | ![Busca com filtros](docs/screenshots/busca-claro.png) |
+
+| Detalhe da partida                                        | Perfil do jogador                                        |
+| --------------------------------------------------------- | -------------------------------------------------------- |
+| ![Detalhe da partida](docs/screenshots/partida-claro.png) | ![Perfil do jogador](docs/screenshots/jogador-claro.png) |
+
+| Registrar partida: equipes                                     | Registrar partida: revisão                                     |
+| -------------------------------------------------------------- | -------------------------------------------------------------- |
+| ![Etapa Equipes](docs/screenshots/registrar-equipes-claro.png) | ![Etapa Revisão](docs/screenshots/registrar-revisao-claro.png) |
+
+| Partida salva                                                     | Celular                                                                                                                           |
+| ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| ![Partida registrada](docs/screenshots/registrar-salva-claro.png) | ![Início no celular](docs/screenshots/celular-inicio-claro.png) ![Partida no celular](docs/screenshots/celular-partida-claro.png) |
+
+### Tema escuro
+
+O visual original, escuro. Ainda não está disponível na aplicação: a opção de tema escuro está
+planejada.
+
 | Início                                 | Busca                                            |
 | -------------------------------------- | ------------------------------------------------ |
 | ![Início](docs/screenshots/inicio.png) | ![Busca com filtros](docs/screenshots/busca.png) |
