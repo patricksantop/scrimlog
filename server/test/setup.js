@@ -1,6 +1,6 @@
 import { afterAll } from 'vitest';
-import { pool } from '../src/db/pool.js';
+import { client } from '../src/db/mongo.js';
 
 afterAll(async () => {
-  await pool.end();
+  await client.close();
 });

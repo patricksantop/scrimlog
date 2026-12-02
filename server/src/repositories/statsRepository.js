@@ -1,49 +1,84 @@
-import { pool } from '../db/pool.js';
+import { partidas } from '../db/mongo.js';
+
+const WON = { $eq: ['$participacoes.equipe', '$equipeVencedora'] };
+
+// Every participation as its own document, with the fields of its match.
+const allParticipations = [{ $unwind: '$participacoes' }];
+
+const lookupName = (from, field) => [
+  { $lookup: { from, localField: '_id', foreignField: '_id', as: 'ref' } },
+  { $set: { [field]: { $first: `$ref.${field}` } } },
+];
+
+// (kills + assists) / max(deaths, 1) rounded to 2 decimals, half away from zero, computed with
+// integers so the result is exactly what PostgreSQL's ROUND(numeric, 2) gave.
+function roundedKda(killsAndAssists, deaths) {
+  const d = Math.max(deaths, 1);
+  return Math.floor((200 * killsAndAssists + d) / (2 * d)) / 100;
+}
 
 // Best overall KDA among players with at least minMatches matches.
 export async function findTopKda(minMatches) {
-  const { rows } = await pool.query(
-    `SELECT j.idjogador AS "id", j.nickname AS "nickname",
-            COUNT(*)::int AS "matches",
-            ROUND(SUM(pa.kills + pa.assists)::numeric / GREATEST(SUM(pa.deaths), 1), 2)::float AS "kda"
-     FROM participacao pa
-     JOIN jogador j ON j.idjogador = pa.idjogador
-     GROUP BY j.idjogador
-     HAVING COUNT(*) >= $1
-     ORDER BY SUM(pa.kills + pa.assists)::numeric / GREATEST(SUM(pa.deaths), 1) DESC, j.idjogador
-     LIMIT 1`,
-    [minMatches],
-  );
-  return rows[0] ?? null;
+  const [top] = await partidas
+    .aggregate([
+      ...allParticipations,
+      {
+        $group: {
+          _id: '$participacoes.jogadorId',
+          matches: { $sum: 1 },
+          killsAndAssists: { $sum: { $add: ['$participacoes.kills', '$participacoes.assists'] } },
+          deaths: { $sum: '$participacoes.deaths' },
+        },
+      },
+      { $match: { matches: { $gte: minMatches } } },
+      { $set: { ratio: { $divide: ['$killsAndAssists', { $max: ['$deaths', 1] }] } } },
+      { $sort: { ratio: -1, _id: 1 } },
+      { $limit: 1 },
+      ...lookupName('jogadores', 'nickname'),
+    ])
+    .toArray();
+  if (!top) return null;
+  return {
+    id: top._id,
+    nickname: top.nickname,
+    matches: top.matches,
+    kda: roundedKda(top.killsAndAssists, top.deaths),
+  };
 }
 
 // Highest win rate among champions with at least minMatches matches.
 export async function findBestChampion(minMatches) {
-  const { rows } = await pool.query(
-    `SELECT c.idcampeao AS "id", c.nomecampeao AS "name",
-            COUNT(*)::int AS "matches",
-            COUNT(*) FILTER (WHERE pa.equipe = pt.equipevencedora)::int AS "wins"
-     FROM participacao pa
-     JOIN partida pt ON pt.idpartida = pa.idpartida
-     JOIN campeao c  ON c.idcampeao = pa.idcampeao
-     GROUP BY c.idcampeao
-     HAVING COUNT(*) >= $1
-     ORDER BY COUNT(*) FILTER (WHERE pa.equipe = pt.equipevencedora)::numeric / COUNT(*) DESC,
-              COUNT(*) DESC, c.idcampeao
-     LIMIT 1`,
-    [minMatches],
-  );
-  return rows[0] ?? null;
+  const [best] = await partidas
+    .aggregate([
+      ...allParticipations,
+      {
+        $group: {
+          _id: '$participacoes.campeaoId',
+          matches: { $sum: 1 },
+          wins: { $sum: { $cond: [WON, 1, 0] } },
+        },
+      },
+      { $match: { matches: { $gte: minMatches } } },
+      { $set: { rate: { $divide: ['$wins', '$matches'] } } },
+      { $sort: { rate: -1, matches: -1, _id: 1 } },
+      { $limit: 1 },
+      ...lookupName('campeoes', 'nomeCampeao'),
+      { $project: { _id: 0, id: '$_id', name: '$nomeCampeao', matches: 1, wins: 1 } },
+    ])
+    .toArray();
+  return best ?? null;
 }
 
 export async function findMostMatches() {
-  const { rows } = await pool.query(
-    `SELECT j.idjogador AS "id", j.nickname AS "nickname", COUNT(*)::int AS "matches"
-     FROM participacao pa
-     JOIN jogador j ON j.idjogador = pa.idjogador
-     GROUP BY j.idjogador
-     ORDER BY COUNT(*) DESC, j.idjogador
-     LIMIT 1`,
-  );
-  return rows[0] ?? null;
+  const [most] = await partidas
+    .aggregate([
+      ...allParticipations,
+      { $group: { _id: '$participacoes.jogadorId', matches: { $sum: 1 } } },
+      { $sort: { matches: -1, _id: 1 } },
+      { $limit: 1 },
+      ...lookupName('jogadores', 'nickname'),
+      { $project: { _id: 0, id: '$_id', nickname: 1, matches: 1 } },
+    ])
+    .toArray();
+  return most ?? null;
 }

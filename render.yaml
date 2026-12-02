@@ -1,11 +1,13 @@
-# Render Blueprint (SPEC 10.4): one Node web service that builds the React client and serves it
-# together with the JSON API. Create it in Render with New > Blueprint and this repository.
+# Render Blueprint (SPEC 10.4), MongoDB version: one Node web service that builds the React client
+# and serves it together with the JSON API. It deploys the `mongodb` branch as its own service, so
+# the PostgreSQL version (service "scrimlog", branch main) keeps running unchanged.
+# Create it in Render with New > Blueprint, this repository and the branch `mongodb`.
 services:
   - type: web
-    name: scrimlog
+    name: scrimlog-mongodb
     runtime: node
     plan: free
-    # Render has no South American region; Virginia is the closest to Neon's sa-east-1 (São Paulo).
+    branch: mongodb
     region: virginia
     # --include=dev: NODE_ENV=production would otherwise skip Vite, which the client build needs.
     buildCommand: npm ci --include=dev && npm run build
@@ -15,7 +17,9 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
-      # Neon main branch, pooled connection string with sslmode=require. Set in the dashboard;
-      # never committed.
-      - key: DATABASE_URL
+      # MongoDB Atlas connection string with user and password. Set in the dashboard; never
+      # committed. Atlas Network Access must allow 0.0.0.0/0 (Render has no fixed IP on free).
+      - key: MONGODB_URI
         sync: false
+      - key: MONGODB_DB
+        value: scrimlog

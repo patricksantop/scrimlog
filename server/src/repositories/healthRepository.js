@@ -1,5 +1,5 @@
-import { pool } from '../db/pool.js';
+import { db } from '../db/mongo.js';
 
 export async function ping() {
-  await pool.query('SELECT 1');
+  await db.command({ ping: 1 });
 }

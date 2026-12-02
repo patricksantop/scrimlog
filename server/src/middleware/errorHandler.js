@@ -1,8 +1,8 @@
 import { AppError } from '../errors.js';
 
-const PG_UNIQUE_VIOLATION = '23505';
-const PG_FOREIGN_KEY_VIOLATION = '23503';
-const PG_CHECK_VIOLATION = '23514';
+// MongoDB server error codes.
+const DUPLICATE_KEY = 11000; // a unique index rejected the write
+const DOCUMENT_VALIDATION_FAILED = 121; // the collection's $jsonSchema rejected the write
 
 function toAppError(err) {
   if (err instanceof AppError) return err;
@@ -12,10 +12,10 @@ function toAppError(err) {
   if (err.type === 'entity.too.large') {
     return new AppError(400, 'VALIDATION_ERROR', 'O corpo da requisição excede 100 kB.');
   }
-  if (err.code === PG_UNIQUE_VIOLATION) {
+  if (err.code === DUPLICATE_KEY) {
     return new AppError(409, 'CONFLICT', 'Registro duplicado.');
   }
-  if (err.code === PG_FOREIGN_KEY_VIOLATION || err.code === PG_CHECK_VIOLATION) {
+  if (err.code === DOCUMENT_VALIDATION_FAILED) {
     return new AppError(400, 'VALIDATION_ERROR', 'Dados inválidos.');
   }
   return null;

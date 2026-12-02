@@ -1,7 +1,7 @@
 import * as matchRepository from '../repositories/matchRepository.js';
 import * as lookupRepository from '../repositories/lookupRepository.js';
-import { withTransaction } from '../repositories/transaction.js';
 import { notFoundError, validationError } from '../errors.js';
+import { toDate } from '../db/dates.js';
 import { resultOf } from './format.js';
 import { TEAMS, checkMatchRules } from '../../../shared/matchRules.js';
 
@@ -19,13 +19,12 @@ export async function searchMatches(query) {
   const { page, pageSize, ...filters } = query;
   await assertFiltersExist(filters);
 
-  const rows = await matchRepository.search({
+  // One aggregation returns the page and the total ($facet), even past the last page.
+  const { total, rows } = await matchRepository.search({
     ...filters,
     limit: pageSize,
     offset: (page - 1) * pageSize,
   });
-  // COUNT(*) OVER () is only available when the page has rows.
-  const total = rows.length > 0 ? rows[0].total : await matchRepository.countSearch(filters);
 
   return {
     total,
@@ -179,33 +178,35 @@ export async function createMatch(input) {
   });
   if (broken.length > 0) throw validationError(broken, 'Dados da partida inválidos.');
 
-  // One transaction, 5 statements: PARTIDA, all PARTICIPACAO rows, then items, spells and
-  // rune pages, each batched. Any failure rolls back everything (SPEC 7.2).
-  return withTransaction(async (client) => {
-    const matchId = await matchRepository.insertMatch(client, input);
-    const participationIdOf = await matchRepository.insertParticipations(
-      client,
-      matchId,
-      input.participants,
-    );
-    const rowsFor = (toRows) =>
-      input.participants.flatMap((p) => toRows(p, participationIdOf.get(p.playerId)));
+  // The whole match is one document: the participations, their items, spells and rune page
+  // are embedded, so a single insert stores everything or nothing (SPEC 7.2).
+  const { matchId, participationIds } = await matchRepository.reserveIds(input.participants.length);
+  return matchRepository.insertMatch(toMatchDocument(input, matchId, participationIds));
+}
 
-    await matchRepository.insertItems(
-      client,
-      rowsFor((p, participationId) => p.itemIds.map((itemId) => ({ participationId, itemId }))),
-    );
-    // spellIds[0] is slot 1, spellIds[1] is slot 2.
-    await matchRepository.insertSpells(
-      client,
-      rowsFor((p, participationId) =>
-        p.spellIds.map((spellId, i) => ({ participationId, slot: i + 1, spellId })),
-      ),
-    );
-    await matchRepository.insertRunePages(
-      client,
-      rowsFor((p, participationId) => [{ participationId, runePageId: p.runePageId }]),
-    );
-    return matchId;
-  });
+export function toMatchDocument(input, matchId, participationIds) {
+  return {
+    _id: matchId,
+    dataHora: toDate(input.playedAt),
+    duracao: input.durationSec,
+    equipeVencedora: input.winner,
+    modoJogoId: input.modeId,
+    participacoes: input.participants.map((p, i) => ({
+      idParticipacao: participationIds[i],
+      jogadorId: p.playerId,
+      campeaoId: p.championId,
+      equipe: p.team,
+      rota: p.role,
+      kills: p.kills,
+      deaths: p.deaths,
+      assists: p.assists,
+      ouro: p.gold,
+      danoCausado: p.damage,
+      nivelFinal: p.finalLevel,
+      itemIds: p.itemIds,
+      // spellIds[0] is slot 1, spellIds[1] is slot 2.
+      feiticos: p.spellIds.map((feiticoId, slot) => ({ slot: slot + 1, feiticoId })),
+      paginaRunasId: p.runePageId,
+    })),
+  };
 }

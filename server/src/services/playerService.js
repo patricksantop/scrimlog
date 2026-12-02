@@ -4,11 +4,8 @@ import { kda, resultOf, round, winRate } from './format.js';
 
 const HISTORY_LIMIT = 20;
 
-// The search text is matched literally: LIKE wildcards in it are escaped.
-const escapeLike = (text) => text.replace(/[\\%_]/g, (ch) => '\\' + ch);
-
 export async function listPlayers(q) {
-  const rows = await playerRepository.findAll(q ? escapeLike(q) : null);
+  const rows = await playerRepository.findAll(q || null);
   return rows.map((p) => ({ ...p, winRate: winRate(p.wins, p.matches) }));
 }
 
