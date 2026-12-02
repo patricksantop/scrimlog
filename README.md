@@ -1,19 +1,25 @@
 # Scrimlog
 
 Registro e busca de partidas de League of Legends, construído sobre o banco `lol_database` do
-trabalho de Banco de Dados I. Entrega da **Parte 1 do Trabalho de Banco de Dados II**, tema
-"busca e inserção".
+trabalho de Banco de Dados I.
+
+**Esta é a versão MongoDB** (branch `mongodb`), entrega da **Parte 2 do Trabalho de Banco de
+Dados II**, a migração para um banco NoSQL. A versão PostgreSQL da Parte 1 continua no branch
+`main`.
 
 Jogadores e times registram suas scrims e depois consultam partidas antigas: quem jogou com qual
 campeão, com qual build, e como foi. Não há login: qualquer pessoa com o link pode buscar e
 registrar partidas.
 
-**Aplicação no ar:** https://scrimlog.onrender.com
+| Versão               | Branch    | Banco              | Aplicação no ar                       |
+| -------------------- | --------- | ------------------ | ------------------------------------- |
+| Parte 2 (esta)       | `mongodb` | MongoDB Atlas      | https://scrimlog-mongodb.onrender.com |
+| Parte 1 (relacional) | `main`    | PostgreSQL no Neon | https://scrimlog.onrender.com         |
 
 > **Primeiro acesso pode demorar.** O plano gratuito do Render coloca o servidor para dormir
-> quando fica ocioso, e o Neon suspende o banco. A primeira requisição pode levar algumas dezenas
-> de segundos (a aplicação mostra "O servidor está acordando…"). Para acordar tudo antes de
-> testar, abra primeiro https://scrimlog.onrender.com/api/health e espere aparecer
+> quando fica ocioso. A primeira requisição pode levar algumas dezenas de segundos (a aplicação
+> mostra "O servidor está acordando…"). Para acordar o servidor antes de testar, abra
+> primeiro https://scrimlog-mongodb.onrender.com/api/health e espere aparecer
 > `{"status":"ok","db":"ok"}`.
 
 ## Telas
@@ -69,7 +75,7 @@ planejada.
 - **Perfil do jogador:** ranques, resumo (partidas, taxa de vitória, KDA, rota principal),
   maestria de campeões e as últimas 20 partidas.
 - **Registrar partida:** assistente em 4 etapas (Partida → Equipes → Builds → Revisão) que valida
-  tudo antes de enviar e grava a partida inteira em uma única transação.
+  tudo antes de enviar e grava a partida inteira em um único documento.
 
 ## Tecnologias
 
@@ -77,9 +83,34 @@ planejada.
 | ---------- | -------------------------------------------------------------------- |
 | Frontend   | React 18, Vite, React Router, TanStack Query, CSS puro com variáveis |
 | Backend    | Node.js, Express 5, Zod, helmet, express-rate-limit                  |
-| Banco      | PostgreSQL no Neon, driver `pg` com um único pool                    |
-| Testes     | Vitest e Supertest, contra o banco do Neon                           |
+| Banco      | MongoDB Atlas, driver oficial `mongodb` com um único cliente         |
+| Testes     | Vitest e Supertest, contra o banco `scrimlog_test` no Atlas          |
 | Hospedagem | Render (um único serviço web que serve o React e a API)              |
+
+## A migração para MongoDB
+
+As 18 tabelas do PostgreSQL viraram 10 coleções. O modelo completo, com o motivo de cada
+decisão, está em [docs/mongodb/MODELO.md](docs/mongodb/MODELO.md).
+
+![Modelo documental](docs/mongodb/modelo-documental.png)
+
+- **`partidas`** guarda cada partida com suas participações dentro dela (`participacoes[]`), e
+  cada participação com `itemIds`, `feiticos` e `paginaRunasId`. Isso substitui PARTIDA,
+  PARTICIPACAO e as 3 tabelas de ligação da participação. Salvar uma partida é um único
+  `insertOne`, atômico, sem transação.
+- **`jogadores`** guarda `maestrias[]` e `perfisCompetitivos[]`; **`campeoes`** guarda
+  `habilidades[]`; **`paginasRunas`** guarda `caminhos {primariaId, secundariaId}` e `runaIds[]`.
+- **`modosJogo`, `itens`, `feiticos`, `runas`, `caminhosRuna`** são as tabelas de referência.
+- **`contadores`** substitui o `GENERATED AS IDENTITY`: gera os próximos ids inteiros.
+
+Como foi conferido:
+
+- `npm run db:migrate-from-postgres` termina comparando a contagem de cada uma das 18 tabelas
+  com o que chegou ao MongoDB (28.738 linhas, todas presentes).
+- `server/scripts/api-snapshot.js` grava as respostas de 589 chamadas à API. As respostas da
+  versão MongoDB são idênticas às da versão PostgreSQL.
+- `npm run db:buscas` executa as buscas do projeto em MongoDB (e, com `--sql`, também no
+  PostgreSQL, para comparar).
 
 ## Como rodar a aplicação na sua máquina
 
@@ -87,13 +118,13 @@ planejada.
 
 - **Node.js 20.19 ou mais novo** (o npm vem junto). Confira com `node -v`.
 - **Git**, para baixar o código.
-- **Um banco PostgreSQL.** O mais simples é uma conta gratuita no [Neon](https://neon.tech). Um
-  PostgreSQL local também serve (veja "Problemas comuns").
+- **Um cluster MongoDB.** O mais simples é o plano gratuito (M0) do
+  [MongoDB Atlas](https://www.mongodb.com/atlas).
 
 ### 2. Baixar o código e instalar as dependências
 
 ```bash
-git clone https://github.com/patricksantop/scrimlog.git
+git clone -b mongodb https://github.com/patricksantop/scrimlog.git
 cd scrimlog
 npm install
 ```
@@ -101,14 +132,14 @@ npm install
 O `npm install` na raiz instala tudo de uma vez: o frontend (`client/`) e o backend (`server/`)
 são _workspaces_ do mesmo projeto.
 
-### 3. Criar o banco no Neon
+### 3. Preparar o MongoDB Atlas
 
-1. Entre em [neon.tech](https://neon.tech) e crie um projeto (a região São Paulo, `sa-east-1`, é a
-   mais próxima).
-2. Recomendado: crie uma branch `dev` (menu **Branches → New branch**) para testar sem mexer nos
-   dados que estão publicados na branch `main`.
-3. Clique em **Connect**, escolha a branch e copie a _connection string_. Ela tem este formato:
-   `postgresql://usuario:senha@ep-xxxx-pooler.sa-east-1.aws.neon.tech/neondb?sslmode=require`
+1. Crie um cluster gratuito (M0). A região AWS São Paulo (`sa-east-1`) é a mais próxima.
+2. Em **Database Access**, crie um usuário com senha.
+3. Em **Network Access**, libere o seu IP. Para o Render, libere `0.0.0.0/0`, porque o plano
+   gratuito não tem IP fixo.
+4. Em **Connect → Drivers**, copie a _connection string_. Ela tem este formato:
+   `mongodb+srv://usuario:senha@cluster0.xxxxx.mongodb.net/?retryWrites=true&w=majority`
 
 ### 4. Configurar o `.env`
 
@@ -119,26 +150,30 @@ cp .env.example .env               # Linux, macOS, Git Bash
 Copy-Item .env.example .env        # Windows PowerShell
 ```
 
-Abra o `.env` e cole a connection string, em uma única linha:
+Abra o `.env` e cole a connection string, com o usuário e a senha no lugar de `<db_username>` e
+`<db_password>`:
 
 ```
-DATABASE_URL=postgresql://usuario:senha@ep-xxxx-pooler.sa-east-1.aws.neon.tech/neondb?sslmode=require
+MONGODB_URI=mongodb+srv://usuario:senha@cluster0.xxxxx.mongodb.net/?retryWrites=true&w=majority
+MONGODB_DB=scrimlog
 PORT=3000
 ```
 
 O `.env` está no `.gitignore` e **nunca** deve ser commitado: ele contém a senha do banco.
 
-### 5. Criar as tabelas e carregar os dados
+### 5. Criar as coleções e carregar os dados
+
+Os dados vêm do banco PostgreSQL da Parte 1. Coloque a connection string dele em `DATABASE_URL`
+no `.env` e rode:
 
 ```bash
-npm run db:migrate
-npm run db:seed
+npm run db:migrate-from-postgres                                # banco da aplicação
+npm run db:migrate-from-postgres -- --db scrimlog_test --seed-only   # banco dos testes
 ```
 
-O `db:migrate` deve terminar com `Applied schema.sql` e `Applied reference-data.sql`: as 18 tabelas
-foram criadas e as linhas originais do BD I carregadas. O `db:seed` mostra uma tabela com a
-contagem de linhas; procure por `partida 310` (10 partidas originais + 300 geradas). Os dois
-comandos podem ser executados de novo sem problema.
+O script cria as 10 coleções com validadores e índices, copia todos os dados e termina com
+`Migration finished: every row is in MongoDB.` Ele pode ser executado de novo: as coleções são
+recriadas do zero. Sem PostgreSQL, `npm run db:setup` cria só as coleções, vazias.
 
 ### 6. Rodar
 
@@ -153,69 +188,54 @@ aparecer `{"status":"ok","db":"ok"}`. Para parar, use `Ctrl+C` no terminal.
 ### 7. Opcional: testes e versão de produção
 
 ```bash
-npm test                     # 109 testes da API contra o banco do .env
+npm test                     # 121 testes da API contra o banco scrimlog_test
 npm run build && npm start   # versão de produção em http://localhost:3000
 ```
 
-Os testes esperam exatamente os dados do seed: eles criam partidas e as apagam no final. Se algum
-teste reclamar de totais diferentes, rode `npm run db:seed` de novo.
+Os testes esperam exatamente as partidas 1 a 310 (originais + seed): eles criam partidas e as
+apagam no final. Se algum teste reclamar de totais diferentes, carregue o banco de testes de novo
+(passo 5).
 
 ### Problemas comuns
 
-| Sintoma                                                      | O que fazer                                                                                                  |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| `DATABASE_URL is not set`                                    | O `.env` não existe ou não está na raiz do projeto (mesma pasta do `package.json` principal).                |
-| `Invalid URL` ou erro de conexão                             | A connection string está incompleta: confira se está inteira, em uma linha, com o `@` antes do host.         |
-| Aviso `SECURITY WARNING: The SSL modes 'prefer', 'require'…` | É só um aviso do driver `pg`; pode ignorar. Para sumir, troque `sslmode=require` por `sslmode=verify-full`.  |
-| `EADDRINUSE` (porta 3000 ou 5173 em uso)                     | Feche o outro programa que usa a porta. Se mudar o `PORT`, ajuste também o proxy em `client/vite.config.js`. |
-| PostgreSQL local, sem SSL                                    | Termine a connection string com `?sslmode=disable`.                                                          |
-| A primeira requisição demora alguns segundos                 | Normal no Neon: o banco "dorme" quando fica ocioso e acorda na primeira consulta.                            |
+| Sintoma                                           | O que fazer                                                                                                  |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `MONGODB_URI is not set`                          | O `.env` não existe ou não está na raiz do projeto (mesma pasta do `package.json` principal).                |
+| `MONGODB_URI still has the … placeholder`         | Troque `<db_username>` e `<db_password>` pelo usuário e pela senha criados em Database Access.               |
+| `MongoServerSelectionError` ou health com `error` | O IP não está liberado em Network Access no Atlas.                                                           |
+| `bad auth : authentication failed`                | Usuário ou senha errados. Caracteres especiais na senha precisam ser codificados (`@` vira `%40`).           |
+| `EADDRINUSE` (porta 3000 ou 5173 em uso)          | Feche o outro programa que usa a porta. Se mudar o `PORT`, ajuste também o proxy em `client/vite.config.js`. |
 
 ### Scripts
 
-| Comando                           | O que faz                                                                               |
-| --------------------------------- | --------------------------------------------------------------------------------------- |
-| `npm run dev`                     | Sobe a API (porta 3000) e o Vite (porta 5173, com proxy de `/api`)                      |
-| `npm run build`                   | Gera o frontend de produção em `client/dist`                                            |
-| `npm start`                       | Sobe o servidor de produção: API + frontend gerado                                      |
-| `npm run db:migrate`              | Executa `db/schema.sql` e `db/reference-data.sql` (pode rodar de novo sem perder dados) |
-| `npm run db:seed`                 | Gera as partidas de exemplo; sempre os mesmos dados, e pode rodar de novo               |
-| `npm test`                        | 109 testes da API (Vitest + Supertest) contra o banco em `DATABASE_URL`                 |
-| `npm run lint` / `npm run format` | ESLint / Prettier                                                                       |
+| Comando                                | O que faz                                                                     |
+| -------------------------------------- | ----------------------------------------------------------------------------- |
+| `npm run dev`                          | Sobe a API (porta 3000) e o Vite (porta 5173, com proxy de `/api`)            |
+| `npm run build`                        | Gera o frontend de produção em `client/dist`                                  |
+| `npm start`                            | Sobe o servidor de produção: API + frontend gerado                            |
+| `npm run db:setup`                     | Cria as coleções com validadores `$jsonSchema` e índices (pode rodar de novo) |
+| `npm run db:migrate-from-postgres`     | Copia o PostgreSQL (`DATABASE_URL`) para o MongoDB e confere as contagens     |
+| `npm run db:buscas`                    | Executa as buscas do projeto em MongoDB e mostra consulta e resultado         |
+| `npm test`                             | 121 testes da API (Vitest + Supertest) contra o banco `scrimlog_test`         |
+| `npm run db:pg:migrate` / `db:pg:seed` | Scripts da Parte 1, que criam e populam o banco PostgreSQL de origem          |
+| `npm run lint` / `npm run format`      | ESLint / Prettier                                                             |
 
-## Banco de dados
+## Principais consultas e onde ficam
 
-O `lol_database.sql` original (MySQL 8.4, 18 tabelas) foi convertido para PostgreSQL:
+Todo o acesso ao banco fica em `server/src/repositories/`. As rotas e os services não falam com o
+MongoDB. Os filtros chegam já validados pelo Zod (números e valores permitidos), e o texto da
+busca por apelido é escapado antes de virar expressão regular.
 
-- `db/schema.sql`: as 18 tabelas, com todos os `CHECK` de `sql_criar_banco.txt`, chaves
-  estrangeiras declaradas junto das colunas e restrições novas:
-  - `PARTICIPACAO`: um jogador por partida (`UNIQUE (idPartida, idJogador)`) e uma rota por time
-    (`UNIQUE (idPartida, equipe, rota)`);
-  - `PARTICIPACAO_FEITICO`: dois feitiços diferentes; `PARTICIPACAO_PAGINA_RUNAS`: uma página de
-    runas por participação; `PAGINA_RUNAS_CAMINHO`: um caminho primário e um secundário;
-  - `ON DELETE CASCADE` de `PARTIDA` até as tabelas de itens, feitiços e runas;
-  - índices para as buscas mais usadas.
-- `db/reference-data.sql`: todas as linhas originais (310), seguidas do ajuste das sequências de id.
-- `db/seed.js`: 300 partidas 5v5 entre 01/01 e 31/10/2026, 50 jogadores e 40 campeões, com
-  builds coerentes com a classe do campeão e a rota. Usa um gerador pseudoaleatório com semente
-  fixa (2026), então todo mundo do grupo e o banco publicado têm exatamente os mesmos dados.
-
-## Principais consultas SQL e onde ficam
-
-Todo o SQL fica em `server/src/repositories/`, sempre com parâmetros (`$1, $2…`), nunca com texto
-do usuário concatenado. As rotas não têm SQL.
-
-| Tela / uso                       | Função                                                                                                                        | Tabelas                                                                                                                                                                                                          | O que a consulta faz                                                                                                                                                                    |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Busca                            | `matchRepository.search`                                                                                                      | PARTICIPACAO, PARTIDA, MODO_JOGO, JOGADOR, CAMPEAO                                                                                                                                                               | Uma linha por participação, com 7 filtros opcionais (`$n IS NULL OR …`), resultado calculado (`equipe = equipeVencedora`), total com `COUNT(*) OVER ()`, ordenação por data e paginação |
-| Partidas recentes (Início)       | `matchRepository.findRecent`                                                                                                  | PARTIDA, MODO_JOGO, PARTICIPACAO, JOGADOR, CAMPEAO                                                                                                                                                               | CTEs com as últimas partidas, totais por time (`SUM … GROUP BY`) e o jogador de maior KDA de cada time (`DISTINCT ON`)                                                                  |
-| Detalhe da partida               | `matchRepository.findById`, `findParticipants`                                                                                | PARTIDA, MODO_JOGO, PARTICIPACAO, JOGADOR, CAMPEAO, PARTICIPACAO_ITEM, ITEM, PARTICIPACAO_FEITICO, FEITICO, PARTICIPACAO_PAGINA_RUNAS, PAGINA_RUNAS, PAGINA_RUNAS_CAMINHO, CAMINHO_RUNA, PAGINA_RUNAS_RUNA, RUNA | Itens, feitiços (na ordem dos slots) e runas agregados com `json_agg` em subconsultas separadas, sem produto cartesiano entre as tabelas de junção                                      |
-| Lista de jogadores               | `playerRepository.findAll`                                                                                                    | JOGADOR, PARTICIPACAO, PARTIDA                                                                                                                                                                                   | `LEFT JOIN` + `GROUP BY` com partidas, vitórias (`COUNT … FILTER`) e última partida; busca por apelido com `ILIKE`                                                                      |
-| Perfil do jogador                | `playerRepository.findRanks`, `findSummary`, `findMainRole`, `findMastery`, `findHistory`                                     | JOGADOR, PERFIL_COMPETITIVO, MODO_JOGO, MAESTRIA, CAMPEAO, PARTICIPACAO, PARTIDA                                                                                                                                 | Ranques por modo, totais e vitórias, rota mais jogada, maestria por pontos e as 20 partidas mais recentes                                                                               |
-| Destaques (Início)               | `statsRepository.findTopKda`, `findBestChampion`, `findMostMatches`                                                           | PARTICIPACAO, PARTIDA, JOGADOR, CAMPEAO                                                                                                                                                                          | Agregações com `HAVING COUNT(*) >= 5` (maior KDA) e `>= 10` (maior taxa de vitória)                                                                                                     |
-| Listas dos filtros e do cadastro | `lookupRepository.find*`                                                                                                      | JOGADOR, CAMPEAO, ITEM, FEITICO, PAGINA_RUNAS, PAGINA_RUNAS_CAMINHO, CAMINHO_RUNA, MODO_JOGO                                                                                                                     | Cada página de runas com os nomes dos caminhos primário e secundário (duas junções com CAMINHO_RUNA)                                                                                    |
-| Validação do cadastro            | `lookupRepository.findExistingReferences`                                                                                     | MODO_JOGO, JOGADOR, CAMPEAO, ITEM, FEITICO, PAGINA_RUNAS                                                                                                                                                         | Confere em uma só ida ao banco se todos os ids enviados existem (`WHERE id = ANY($1)` por tabela)                                                                                       |
-| Cadastro de partida              | `matchRepository.insertMatch`, `insertParticipations`, `insertItems`, `insertSpells`, `insertRunePages` (em `transaction.js`) | PARTIDA, PARTICIPACAO, PARTICIPACAO_ITEM, PARTICIPACAO_FEITICO, PARTICIPACAO_PAGINA_RUNAS                                                                                                                        | Uma transação com 5 comandos: a partida, as 10 participações com `unnest(...) RETURNING`, e itens, feitiços e runas em lote. Se qualquer um falhar, `ROLLBACK` e nada é gravado         |
+| Tela / uso                 | Função                                                                                    | O que a consulta faz                                                                                                                                  |
+| -------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Busca                      | `matchRepository.search`                                                                  | `$match` com `$elemMatch` (usa os índices), `$unwind` das participações, filtro do resultado com `$expr`, ordenação e `$facet` com a página e o total |
+| Partidas recentes (Início) | `matchRepository.findRecent`                                                              | `$group` por partida e time com somas e `$top` para o jogador de maior KDA (era `DISTINCT ON`)                                                        |
+| Detalhe da partida         | `matchRepository.findById`, `findParticipants`                                            | Os dados já estão no documento; `$lookup` traz os nomes de jogador, campeão, itens, feitiços e a página de runas com seus caminhos e runas            |
+| Lista de jogadores         | `playerRepository.findAll`                                                                | `$lookup` dos jogadores para as partidas, com partidas, vitórias e última partida; busca por apelido com `$regex` sem diferenciar maiúsculas          |
+| Perfil do jogador          | `playerRepository.findRanks`, `findSummary`, `findMainRole`, `findMastery`, `findHistory` | Ranques e maestria vêm do próprio documento do jogador; totais, rota principal e histórico vêm de `partidas`                                          |
+| Destaques (Início)         | `statsRepository.findTopKda`, `findBestChampion`, `findMostMatches`                       | `$group` com `$match` depois (o `HAVING` do SQL): mínimo de 5 partidas para KDA e de 10 para taxa de vitória                                          |
+| Listas e validação         | `lookupRepository.*`                                                                      | Listas para filtros e cadastro, e a conferência de que todos os ids enviados existem (o MongoDB não tem chave estrangeira)                            |
+| Cadastro de partida        | `matchRepository.reserveIds`, `insertMatch`                                               | Reserva os ids em `contadores` com `$inc` e grava a partida inteira em um `insertOne`. Se o validador rejeitar o documento, nada é gravado            |
 
 ## Regras de cadastro
 
@@ -232,21 +252,20 @@ diferentes e uma página de runas por jogador.
 
 ```
 client/      React (páginas, componentes, assistente de cadastro, estilos)
-server/      Express: routes → services → repositories (todo o SQL), validação, testes
+server/      Express: routes → services → repositories (todo o acesso ao MongoDB), validação, testes
 shared/      regras de cadastro usadas pelo servidor e pelo assistente
-db/          schema.sql, reference-data.sql, seed.js, migrate.js e o dump original em source/
-docs/        especificação, mockups e as capturas de tela deste README
+db/mongo/    coleções e validadores, migração a partir do PostgreSQL e as buscas em MongoDB
+db/          banco da Parte 1: schema.sql, reference-data.sql, seed.js e o dump original em source/
+docs/        especificação, modelo documental, mockups e as capturas de tela deste README
 render.yaml  configuração do serviço no Render
 ```
 
-## Deploy (Render + Neon)
+## Deploy (Render + MongoDB Atlas)
 
-1. No Neon, use a branch `main` e copie a string de conexão **pooled** (com `sslmode=require`).
-2. Prepare o banco uma vez, a partir da sua máquina:
-   `DATABASE_URL="<string da main>" npm run db:migrate` e depois
-   `DATABASE_URL="<string da main>" npm run db:seed`.
-3. No Render: **New → Blueprint**, escolha este repositório (ele lê o `render.yaml`) e preencha
-   `DATABASE_URL` com a mesma string. O build roda `npm ci --include=dev && npm run build` e o
-   start roda `npm start`; o health check é `/api/health`.
-4. Abra `https://<seu-servico>.onrender.com/api/health` (o deste projeto: https://scrimlog.onrender.com/api/health), espere o `{"status":"ok","db":"ok"}` e use a
-   aplicação.
+1. No Atlas, libere `0.0.0.0/0` em **Network Access** e carregue o banco `scrimlog` (passo 5).
+2. No Render: **New → Blueprint**, escolha este repositório e o branch `mongodb` (ele lê o
+   `render.yaml` e cria o serviço `scrimlog-mongodb`). Preencha `MONGODB_URI` com a connection
+   string. O build roda `npm ci --include=dev && npm run build`, o start roda `npm start`, e o
+   health check é `/api/health`.
+3. Abra `https://scrimlog-mongodb.onrender.com/api/health`, espere o `{"status":"ok","db":"ok"}`
+   e use a aplicação.

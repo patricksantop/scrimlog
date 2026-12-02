@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1551" viewBox="0 0 2000 1551" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#444"/></marker></defs>
+<rect width="2000" height="1551" fill="#fff"/>
+<text x="40" y="62" font-size="42" font-weight="700" fill="#1b2a33">Scrimlog  |  Modelo documental MongoDB</text>
+<text x="40" y="110" font-size="26" fill="#1b2a33">Caixas = coleções</text><text x="300" y="110" font-size="26" fill="#1b2a33">Campos com [ ] ou { } = dados incorporados</text>
+<path d="M560 643.17 L600 643.17 L600 236 L756 236" stroke="#444" stroke-width="2.2" stroke-dasharray="8 6" fill="none" marker-end="url(#arrow)"/>
+<text x="746" y="226" font-size="22" fill="#1b2a33" text-anchor="end" paint-order="stroke" stroke="#fff" stroke-width="6">jogador</text>
+<path d="M560 679.17 L620 679.17 L620 662 L756 662" stroke="#444" stroke-width="2.2" stroke-dasharray="8 6" fill="none" marker-end="url(#arrow)"/>
+<text x="746" y="652" font-size="22" fill="#1b2a33" text-anchor="end" paint-order="stroke" stroke="#fff" stroke-width="6">campeão</text>
+<path d="M560 823.17 L680 823.17 L680 1052 L756 1052" stroke="#444" stroke-width="2.2" stroke-dasharray="8 6" fill="none" marker-end="url(#arrow)"/>
+<text x="746" y="1042" font-size="22" fill="#1b2a33" text-anchor="end" paint-order="stroke" stroke="#fff" stroke-width="6">itens</text>
+<path d="M560 895.17 L660 895.17 L660 1262 L756 1262" stroke="#444" stroke-width="2.2" stroke-dasharray="8 6" fill="none" marker-end="url(#arrow)"/>
+<text x="746" y="1252" font-size="22" fill="#1b2a33" text-anchor="end" paint-order="stroke" stroke="#fff" stroke-width="6">feitiços</text>
+<path d="M560 535.17 L580 535.17 L580 158 L1405 158 L1405 236 L1436 236" stroke="#444" stroke-width="2.2" stroke-dasharray="8 6" fill="none" marker-end="url(#arrow)"/>
+<text x="1050" y="148" font-size="22" fill="#1b2a33" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="6">modo</text>
+<path d="M560 931.17 L640 931.17 L640 1421 L1405 1421 L1405 482 L1436 482" stroke="#444" stroke-width="2.2" stroke-dasharray="8 6" fill="none" marker-end="url(#arrow)"/>
+<text x="1050" y="1409" font-size="22" fill="#1b2a33" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="6">página de runas da participação</text>
+<path d="M1050 556 L1050 622" stroke="#444" stroke-width="2.2" stroke-dasharray="8 6" fill="none" marker-end="url(#arrow)"/>
+<text x="1064" y="598" font-size="22" fill="#1b2a33" text-anchor="start" paint-order="stroke" stroke="#fff" stroke-width="6">maestrias</text>
+<path d="M1340 447.17 L1380 447.17 L1380 336 L1436 336" stroke="#444" stroke-width="2.2" stroke-dasharray="8 6" fill="none" marker-end="url(#arrow)"/>
+<text x="1410" y="324" font-size="22" fill="#1b2a33" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="6">perfil</text>
+<path d="M1690 694 L1690 760" stroke="#444" stroke-width="2.2" stroke-dasharray="8 6" fill="none" marker-end="url(#arrow)"/>
+<text x="1704" y="736" font-size="22" fill="#1b2a33" text-anchor="start" paint-order="stroke" stroke="#fff" stroke-width="6">runas</text>
+<path d="M1940 585.17 L1972 585.17 L1972 1010 L1944 1010" stroke="#444" stroke-width="2.2" stroke-dasharray="8 6" fill="none" marker-end="url(#arrow)"/>
+<text x="1960" y="944" font-size="22" fill="#1b2a33" text-anchor="end" paint-order="stroke" stroke="#fff" stroke-width="6">caminhos</text>
+<g>
+  <rect x="40" y="360" width="520" height="608" rx="9" fill="#fff" stroke="#222" stroke-width="2"/>
+  <path d="M41 424 V369 q0 -8 8 -8 H551 q8 0 8 8 V424 Z" fill="#eeeeee"/>
+  <line x1="40" y1="424" x2="560" y2="424" stroke="#d6d6d6" stroke-width="1"/>
+  <text x="62" y="404" font-size="33" font-weight="700" fill="#1b2a33">partidas</text>
+  <text x="62" y="471.92" font-size="25" fill="#1b2a33">_id, dataHora, duracao</text>
+  <text x="62" y="507.92" font-size="25" fill="#1b2a33">equipeVencedora</text>
+  <text x="62" y="543.92" font-size="25" fill="#1b2a33">modoJogoId</text>
+  <text x="62" y="579.92" font-size="25" fill="#1b2a33">participacoes [ ]</text>
+  <text x="86" y="615.92" font-size="25" fill="#1b2a33">idParticipacao</text>
+  <text x="86" y="651.92" font-size="25" fill="#1b2a33">jogadorId</text>
+  <text x="86" y="687.92" font-size="25" fill="#1b2a33">campeaoId</text>
+  <text x="86" y="723.92" font-size="25" fill="#1b2a33">equipe, rota</text>
+  <text x="86" y="759.92" font-size="25" fill="#1b2a33">kills, deaths, assists</text>
+  <text x="86" y="795.92" font-size="25" fill="#1b2a33">ouro, danoCausado, nivelFinal</text>
+  <text x="86" y="831.92" font-size="25" fill="#1b2a33">itemIds [ ]</text>
+  <text x="86" y="867.92" font-size="25" fill="#1b2a33">feiticos [ ]</text>
+  <text x="110" y="903.92" font-size="25" fill="#1b2a33">slot, feiticoId</text>
+  <text x="86" y="939.92" font-size="25" fill="#1b2a33">paginaRunasId</text>
+</g>
+<g>
+  <rect x="40" y="1058" width="520" height="212" rx="9" fill="#fff" stroke="#222" stroke-width="2"/>
+  <path d="M41 1122 V1067 q0 -8 8 -8 H551 q8 0 8 8 V1122 Z" fill="#eeeeee"/>
+  <line x1="40" y1="1122" x2="560" y2="1122" stroke="#d6d6d6" stroke-width="1"/>
+  <text x="62" y="1102" font-size="33" font-weight="700" fill="#1b2a33">contadores</text>
+  <text x="62" y="1169.92" font-size="25" fill="#1b2a33">_id, seq</text>
+  <text x="62" y="1205.92" font-size="22" font-style="italic" fill="#5b6770">gera os IDs inteiros de</text>
+  <text x="62" y="1241.92" font-size="22" font-style="italic" fill="#5b6770">partidas e participações</text>
+</g>
+<g>
+  <rect x="760" y="200" width="580" height="356" rx="9" fill="#fff" stroke="#222" stroke-width="2"/>
+  <path d="M761 264 V209 q0 -8 8 -8 H1331 q8 0 8 8 V264 Z" fill="#eeeeee"/>
+  <line x1="760" y1="264" x2="1340" y2="264" stroke="#d6d6d6" stroke-width="1"/>
+  <text x="782" y="244" font-size="33" font-weight="700" fill="#1b2a33">jogadores</text>
+  <text x="782" y="311.92" font-size="25" fill="#1b2a33">_id, nickname, nivel</text>
+  <text x="782" y="347.92" font-size="25" fill="#1b2a33">maestrias [ ]</text>
+  <text x="806" y="383.92" font-size="25" fill="#1b2a33">campeaoId, nivel, pontuacao</text>
+  <text x="806" y="419.92" font-size="25" fill="#1b2a33">dataUltimaPartida</text>
+  <text x="782" y="455.92" font-size="25" fill="#1b2a33">perfisCompetitivos [ ]</text>
+  <text x="806" y="491.92" font-size="25" fill="#1b2a33">modoJogoId, MMR, PDL</text>
+  <text x="806" y="527.92" font-size="25" fill="#1b2a33">maiorElo, divisao</text>
+</g>
+<g>
+  <rect x="760" y="626" width="580" height="320" rx="9" fill="#fff" stroke="#222" stroke-width="2"/>
+  <path d="M761 690 V635 q0 -8 8 -8 H1331 q8 0 8 8 V690 Z" fill="#eeeeee"/>
+  <line x1="760" y1="690" x2="1340" y2="690" stroke="#d6d6d6" stroke-width="1"/>
+  <text x="782" y="670" font-size="33" font-weight="700" fill="#1b2a33">campeoes</text>
+  <text x="782" y="737.92" font-size="25" fill="#1b2a33">_id, nomeCampeao, classe</text>
+  <text x="782" y="773.92" font-size="25" fill="#1b2a33">funcao, dificuldade, tipoRecurso</text>
+  <text x="782" y="809.92" font-size="25" fill="#1b2a33">habilidades [ ]</text>
+  <text x="806" y="845.92" font-size="25" fill="#1b2a33">tipoHabilidade, nomeHabilidade</text>
+  <text x="806" y="881.92" font-size="25" fill="#1b2a33">descricao, danoBase</text>
+  <text x="806" y="917.92" font-size="25" fill="#1b2a33">tempoRecarga, custoRecurso</text>
+</g>
+<g>
+  <rect x="760" y="1016" width="580" height="140" rx="9" fill="#fff" stroke="#222" stroke-width="2"/>
+  <path d="M761 1080 V1025 q0 -8 8 -8 H1331 q8 0 8 8 V1080 Z" fill="#eeeeee"/>
+  <line x1="760" y1="1080" x2="1340" y2="1080" stroke="#d6d6d6" stroke-width="1"/>
+  <text x="782" y="1060" font-size="33" font-weight="700" fill="#1b2a33">itens</text>
+  <text x="782" y="1127.92" font-size="25" fill="#1b2a33">_id, nomeItem, categoria, custo</text>
+</g>
+<g>
+  <rect x="760" y="1226" width="580" height="140" rx="9" fill="#fff" stroke="#222" stroke-width="2"/>
+  <path d="M761 1290 V1235 q0 -8 8 -8 H1331 q8 0 8 8 V1290 Z" fill="#eeeeee"/>
+  <line x1="760" y1="1290" x2="1340" y2="1290" stroke="#d6d6d6" stroke-width="1"/>
+  <text x="782" y="1270" font-size="33" font-weight="700" fill="#1b2a33">feiticos</text>
+  <text x="782" y="1337.92" font-size="25" fill="#1b2a33">_id, nomeFeitico, tempoRecarga</text>
+</g>
+<g>
+  <rect x="1440" y="200" width="500" height="176" rx="9" fill="#fff" stroke="#222" stroke-width="2"/>
+  <path d="M1441 264 V209 q0 -8 8 -8 H1931 q8 0 8 8 V264 Z" fill="#eeeeee"/>
+  <line x1="1440" y1="264" x2="1940" y2="264" stroke="#d6d6d6" stroke-width="1"/>
+  <text x="1462" y="244" font-size="33" font-weight="700" fill="#1b2a33">modosJogo</text>
+  <text x="1462" y="311.92" font-size="25" fill="#1b2a33">_id, nomeModoJogo, mapa</text>
+  <text x="1462" y="347.92" font-size="25" fill="#1b2a33">tipoCompetitivo</text>
+</g>
+<g>
+  <rect x="1440" y="446" width="500" height="248" rx="9" fill="#fff" stroke="#222" stroke-width="2"/>
+  <path d="M1441 510 V455 q0 -8 8 -8 H1931 q8 0 8 8 V510 Z" fill="#eeeeee"/>
+  <line x1="1440" y1="510" x2="1940" y2="510" stroke="#d6d6d6" stroke-width="1"/>
+  <text x="1462" y="490" font-size="33" font-weight="700" fill="#1b2a33">paginasRunas</text>
+  <text x="1462" y="557.92" font-size="25" fill="#1b2a33">_id, nomePaginaRuna</text>
+  <text x="1462" y="593.92" font-size="25" fill="#1b2a33">caminhos {</text>
+  <text x="1486" y="629.92" font-size="25" fill="#1b2a33">primariaId, secundariaId }</text>
+  <text x="1462" y="665.92" font-size="25" fill="#1b2a33">runaIds [ ]</text>
+</g>
+<g>
+  <rect x="1440" y="764" width="500" height="140" rx="9" fill="#fff" stroke="#222" stroke-width="2"/>
+  <path d="M1441 828 V773 q0 -8 8 -8 H1931 q8 0 8 8 V828 Z" fill="#eeeeee"/>
+  <line x1="1440" y1="828" x2="1940" y2="828" stroke="#d6d6d6" stroke-width="1"/>
+  <text x="1462" y="808" font-size="33" font-weight="700" fill="#1b2a33">runas</text>
+  <text x="1462" y="875.92" font-size="25" fill="#1b2a33">_id, nomeRuna, efeito</text>
+</g>
+<g>
+  <rect x="1440" y="974" width="500" height="140" rx="9" fill="#fff" stroke="#222" stroke-width="2"/>
+  <path d="M1441 1038 V983 q0 -8 8 -8 H1931 q8 0 8 8 V1038 Z" fill="#eeeeee"/>
+  <line x1="1440" y1="1038" x2="1940" y2="1038" stroke="#d6d6d6" stroke-width="1"/>
+  <text x="1462" y="1018" font-size="33" font-weight="700" fill="#1b2a33">caminhosRuna</text>
+  <text x="1462" y="1085.92" font-size="25" fill="#1b2a33">_id, nomeCaminhoRuna</text>
+</g>
+
+<path d="M40 1501 H185" stroke="#444" stroke-width="2.2" stroke-dasharray="8 6" fill="none" marker-end="url(#arrow)"/>
+<text x="215" y="1510" font-size="26" fill="#1b2a33">Referência por ID; não representa chave estrangeira automática.</text>
+</svg>

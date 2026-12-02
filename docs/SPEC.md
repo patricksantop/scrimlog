@@ -2,6 +2,11 @@
 
 Nov 3, 2026 · @Patty
 
+> **Branch `mongodb` (Part 2):** the database is now MongoDB. Sections 3, 5, 7.2 and 10 describe
+> the PostgreSQL version of Part 1, which lives on `main`. The document model, how each table was
+> mapped and what replaced each constraint are in [mongodb/MODELO.md](mongodb/MODELO.md). The API
+> contract (section 6), business rules (7.1, 7.3) and frontend (8, 9) are unchanged.
+
 ## 1. Overview
 
 Scrimlog is a web app for registering League of Legends matches and searching them with simple filters, built on the group's existing Database I schema (`lol_database`). It is the deliverable for *Trabalho de Banco de Dados II — Parte 1*, theme "search and insert".

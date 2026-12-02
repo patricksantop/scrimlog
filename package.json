@@ -21,7 +21,8 @@
     "db:setup": "node db/mongo/setup.js",
     "db:migrate-from-postgres": "node db/mongo/migrate-from-postgres.js",
     "db:pg:migrate": "node db/migrate.js",
-    "db:pg:seed": "node db/seed.js"
+    "db:pg:seed": "node db/seed.js",
+    "db:buscas": "node db/mongo/buscas.js"
   },
   "type": "module",
   "devDependencies": {
