@@ -61,6 +61,7 @@ export const collections = {
       tipoRecurso: str(30),
       habilidades: arrayOf(
         object({
+          idHabilidade: intMin(1),
           tipoHabilidade: str(20),
           nomeHabilidade: str(50),
           descricao: str(),

@@ -99,6 +99,7 @@ try {
     dificuldade: c.dificuldade,
     tipoRecurso: c.tiporecurso,
     habilidades: (habilidadesOf.get(c.idcampeao) ?? []).map((h) => ({
+      idHabilidade: h.idhabilidade,
       tipoHabilidade: h.tipohabilidade,
       nomeHabilidade: h.nomehabilidade,
       descricao: h.descricao,
